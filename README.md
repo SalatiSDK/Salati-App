@@ -1,27 +1,4 @@
-# صلاتي · Salati
-
 <p align="center"><img src="assets/brand/logo.png" width="96" alt="Salati"></p>
-
-## العربية
-
-صلاتي تطبيق خفيف لمواقيت الصلاة في الكويت على Windows 11. يعرض الصلاة القادمة والعد التنازلي للإقامة، ويشغّل الأذان، ويعمل بدون إنترنت لأن جدول المواقيت مضمّن في التطبيق.
-
-- التحميل والتعليمات: [salatikw.com](https://salatikw.com)
-- الإصدارات: [Releases](https://github.com/SalatiSDK/Salati-App/releases)
-- الدعم: support@salatikw.com
-
-### البناء
-
-المتطلبات: Windows 11 x64، وRust (rustup، الإصدار المثبت في `rust-toolchain.toml`)، وVisual Studio C++ Build Tools مع Windows SDK.
-
-```powershell
-cargo test --locked
-cargo build --release --locked
-```
-
-الملف الناتج: `target\release\salati.exe`. لبناء المثبّت ثبّت [Inno Setup 6](https://jrsoftware.org/isinfo.php) ثم شغّل `./packaging/windows/installer/build-installer.ps1` (الناتج في `out\`).
-
-## English
 
 Salati is a light prayer times app for Kuwait on Windows 11. It shows the next prayer and the countdown to the iqama, plays the adhan, and works offline because the timetable is built into the app.
 
