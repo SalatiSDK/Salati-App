@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/brand/logo.png" width="96" alt="Salati"></p>
 
-Salati is a light prayer times app for Kuwait on Windows 11. It shows the next prayer and the countdown to the iqama, plays the adhan, and works offline because the timetable is built into the app.
+Salati is a light prayer times app it shows the next prayer and the countdown to the iqama, plays the adhan and works offline because the timetable is built into the app.
 
 - Download and help: [salatikw.com](https://salatikw.com)
 - Releases: [Releases](https://github.com/SalatiSDK/Salati-App/releases)
