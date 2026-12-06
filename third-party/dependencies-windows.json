@@ -4,8 +4,8 @@
   "features": [
     "development-preview"
   ],
-  "applicationVersion": "1.0.1",
-  "cargoLockSha256": "2e82cde426b42f779782b8b86331f7729d04198d2213e9e54037ab6be7fe418c",
+  "applicationVersion": "1.0.2",
+  "cargoLockSha256": "3b6e927f2cbd9e071d7322e36078caf74f3d89ab71a2b2c0c40a19a3635eae3b",
   "scope": "Cargo tree normal/build graph for the pinned Windows target; normal includes proc macro host dependencies and is not proof of binary contents",
   "distributionApproved": false,
   "limitations": [
