@@ -6,17 +6,6 @@ Salati is a light prayer times app it shows the next prayer and the countdown to
 - Releases: [Releases](https://github.com/SalatiSDK/Salati-App/releases)
 - Support: support@salatikw.com
 
-### Build
-
-Requirements: Windows 11 x64, Rust (rustup; the version pinned in `rust-toolchain.toml`), and Visual Studio C++ Build Tools with the Windows SDK.
-
-```powershell
-cargo test --locked
-cargo build --release --locked
-```
-
-Output: `target\release\salati.exe`. To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run `./packaging/windows/installer/build-installer.ps1` (output in `out\`).
-
 ## Privacy
 
 See [PRIVACY.md](PRIVACY.md).
