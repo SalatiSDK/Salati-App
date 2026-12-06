@@ -1,0 +1,36 @@
+// Right clicks open the drawn menu in tray-menu.slint. This
+// native menu remains only as the fallback if that hook cannot be installed.
+export component SalatiTray inherits SystemTrayIcon {
+    in property <bool> arabic: true;
+    in property <bool> muted: false;
+    in property <bool> playing: false;
+    callback stop-audio();
+    callback toggle-mute();
+    icon: @image-url("../assets/brand/logo.png");
+    title: "Salati";
+    tooltip: root.arabic ? "صلاتي" : "Salati";
+    callback open-main();
+    callback open-about();
+    callback quit-app();
+    clicked => { root.open-main(); }
+    Menu {
+        MenuItem {
+            title: root.arabic ? "فتح صلاتي" : "Open Salati";
+            activated => { root.open-main(); }
+        }
+        MenuSeparator {}
+        if root.playing: MenuItem {
+            title: root.arabic ? "إيقاف الأذان" : "Stop adhan";
+            activated => { root.stop-audio(); }
+        }
+        MenuItem {
+            title: root.muted ? (root.arabic ? "إلغاء الكتم" : "Unmute") : (root.arabic ? "كتم الصوت" : "Mute");
+            activated => { root.toggle-mute(); }
+        }
+        MenuSeparator {}
+        MenuItem {
+            title: root.arabic ? "خروج" : "Quit";
+            activated => { root.quit-app(); }
+        }
+    }
+}

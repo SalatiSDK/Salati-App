@@ -1,0 +1,184 @@
+// Drawn tray menu: Salati's own colours and type,
+// only the actions people need. Created on demand and destroyed on close.
+import {Typography,SText} from "controls.slint";
+
+component TrayItem inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> arabic;
+    in property <bool> highlighted;
+    in property <bool> emphasis;
+    in property <color> ink;
+    in property <color> accent;
+    in property <string> trailing;
+    callback activated();
+    callback hovered();
+    height: 40px;
+    border-radius: 8px;
+    background: touch.pressed ? #ffffff22 : root.highlighted ? #ffffff14 : transparent;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.activated(); }
+    Image {
+        x: root.arabic ? parent.width - 30px : 10px;
+        y: (parent.height - self.height)/2;
+        width: 18px; height: 18px;
+        source: root.icon;
+        colorize: root.emphasis ? root.accent : root.ink.with-alpha(0.75);
+        accessible-role: none;
+    }
+    SText {
+        x: root.arabic ? 10px : 38px;
+        width: parent.width - 48px;
+        height: parent.height;
+        value: root.text;
+        color: root.emphasis ? root.accent : root.ink;
+        font-size: 13px;
+        horizontal-alignment: root.arabic ? right : left;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    if root.trailing != "": SText {
+        x: root.arabic ? 10px : parent.width - self.width - 10px;
+        width: 70px;
+        height: parent.height;
+        value: root.trailing;
+        color: root.ink.with-alpha(0.6);
+        font-size: 11px;
+        horizontal-alignment: root.arabic ? left : right;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    touch := TouchArea {
+        clicked => { root.activated(); }
+        changed has-hover => { if self.has-hover { root.hovered(); } }
+    }
+}
+
+export component TrayMenuWindow inherits Window {
+    in property <bool> arabic: true;
+    in property <bool> muted: false;
+    in property <bool> playing: false;
+    in property <color> palette-background: #142b3b;
+    in property <color> palette-foreground: #f1f4f8;
+    in property <color> palette-accent: #a8c5e5;
+    callback open-main();
+    callback stop-audio();
+    callback toggle-mute();
+    callback quit-app();
+    callback dismiss();
+    // Keyboard order of the visible items: 0 open, 1 stop, 2 mute, 3 quit.
+    private property <[int]> order: root.playing ? [0, 1, 2, 3] : [0, 2, 3];
+    in-out property <int> cursor: -1;
+    private property <int> current: root.cursor < 0 ? -1 : root.order[root.cursor];
+    out property <length> menu-height: 70px + (root.playing ? 4 : 3) * 40px + 9px;
+    title: "Salati · Menu";
+    no-frame: true;
+    always-on-top: true;
+    width: 232px;
+    height: root.menu-height;
+    background: root.palette-background;
+    default-font-family: root.arabic ? Typography.ui-ar : Typography.latin;
+    accessible-role: list;
+    accessible-label: root.arabic ? "قائمة صلاتي" : "Salati menu";
+
+    function run(id: int) {
+        if id == 0 { root.open-main(); }
+        else if id == 1 { root.stop-audio(); }
+        else if id == 2 { root.toggle-mute(); }
+        else if id == 3 { root.quit-app(); }
+    }
+
+    Rectangle {
+        border-width: 1px;
+        border-color: root.palette-accent.with-alpha(0.25);
+        background: @linear-gradient(180deg, root.palette-background.brighter(10%), root.palette-background);
+    }
+    VerticalLayout {
+        padding: 6px;
+        spacing: 0px;
+        Rectangle {
+            height: 52px;
+            Image {
+                x: root.arabic ? parent.width - 38px : 8px;
+                y: (parent.height - self.height)/2;
+                width: 30px; height: 30px;
+                source: @image-url("../assets/brand/logo.png");
+                accessible-role: none;
+            }
+            SText {
+                x: root.arabic ? 8px : 46px;
+                width: parent.width - 54px;
+                height: parent.height;
+                value: root.arabic ? "صلاتي" : "Salati";
+                font-family: root.arabic ? Typography.title-ar : Typography.latin;
+                font-size: 18px;
+                color: root.palette-accent;
+                horizontal-alignment: root.arabic ? right : left;
+                vertical-alignment: center;
+            }
+        }
+        Rectangle { height: 1px; background: #ffffff14; }
+        Rectangle { height: 4px; }
+        TrayItem {
+            arabic: root.arabic; ink: root.palette-foreground; accent: root.palette-accent;
+            text: root.arabic ? "فتح صلاتي" : "Open Salati";
+            icon: @image-url("../assets/icons/material/schedule.svg");
+            highlighted: root.current == 0;
+            hovered => { root.cursor = 0; }
+            activated => { root.open-main(); }
+        }
+        if root.playing: TrayItem {
+            arabic: root.arabic; ink: root.palette-foreground; accent: root.palette-accent;
+            emphasis: true;
+            text: root.arabic ? "إيقاف الأذان" : "Stop adhan";
+            icon: @image-url("../assets/icons/material/stop.svg");
+            highlighted: root.current == 1;
+            hovered => { root.cursor = 1; }
+            activated => { root.stop-audio(); }
+        }
+        TrayItem {
+            arabic: root.arabic; ink: root.palette-foreground; accent: root.palette-accent;
+            text: root.muted ? (root.arabic ? "إلغاء الكتم" : "Unmute") : (root.arabic ? "كتم الصوت" : "Mute");
+            trailing: root.muted ? (root.arabic ? "مكتوم" : "Muted") : "";
+            icon: @image-url("../assets/icons/material/volume_up.svg");
+            highlighted: root.current == 2;
+            hovered => { root.cursor = root.playing ? 2 : 1; }
+            activated => { root.toggle-mute(); }
+        }
+        Rectangle { height: 4px; }
+        Rectangle { height: 1px; background: #ffffff14; }
+        Rectangle { height: 4px; }
+        TrayItem {
+            arabic: root.arabic; ink: root.palette-foreground; accent: root.palette-accent;
+            text: root.arabic ? "خروج" : "Quit";
+            icon: @image-url("../assets/icons/material/close.svg");
+            highlighted: root.current == 3;
+            hovered => { root.cursor = root.playing ? 3 : 2; }
+            activated => { root.quit-app(); }
+        }
+    }
+    keys := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Escape { root.dismiss(); return accept; }
+            if e.text == Key.DownArrow || (e.text == Key.Tab && !e.modifiers.shift) {
+                root.cursor = mod(root.cursor + 1, root.order.length);
+                return accept;
+            }
+            if e.text == Key.UpArrow || e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) {
+                root.cursor = root.cursor <= 0 ? root.order.length - 1 : root.cursor - 1;
+                return accept;
+            }
+            if e.text == Key.Home { root.cursor = 0; return accept; }
+            if e.text == Key.End { root.cursor = root.order.length - 1; return accept; }
+            if (e.text == Key.Return || e.text == Key.Space) && root.current >= 0 {
+                root.run(root.current);
+                return accept;
+            }
+            return reject;
+        }
+    }
+    init => { keys.focus(); }
+}

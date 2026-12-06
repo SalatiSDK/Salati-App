@@ -1,0 +1,7 @@
+/target/
+/out/
+*.pdb
+*.log
+*.tmp
+.env
+.env.*

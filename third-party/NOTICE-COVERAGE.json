@@ -1,0 +1,1696 @@
+{
+  "schema": 1,
+  "lockSha256": "2e82cde426b42f779782b8b86331f7729d04198d2213e9e54037ab6be7fe418c",
+  "noticeSha256": "800137ad5c3719c8540865c13f1ffb60f2fe533b57f64ab1bcf3dcf9446dcd9e",
+  "legalApproval": false,
+  "missingTexts": [],
+  "packages": [
+    {
+      "name": "accesskit",
+      "version": "0.24.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/AccessKit/accesskit"
+    },
+    {
+      "name": "accesskit_consumer",
+      "version": "0.38.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/AccessKit/accesskit"
+    },
+    {
+      "name": "accesskit_windows",
+      "version": "0.34.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/AccessKit/accesskit"
+    },
+    {
+      "name": "accesskit_winit",
+      "version": "0.33.2",
+      "declaredLicense": "Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/AccessKit/accesskit"
+    },
+    {
+      "name": "adler2",
+      "version": "2.0.1",
+      "declaredLicense": "0BSD OR MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/oyvindln/adler2"
+    },
+    {
+      "name": "allocator-api2",
+      "version": "0.2.21",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/zakarumych/allocator-api2"
+    },
+    {
+      "name": "annotate-snippets",
+      "version": "0.12.17",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/annotate-snippets-rs"
+    },
+    {
+      "name": "anstyle",
+      "version": "1.0.14",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-cli/anstyle.git"
+    },
+    {
+      "name": "arboard",
+      "version": "3.7.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/1Password/arboard"
+    },
+    {
+      "name": "arrayref",
+      "version": "0.3.9",
+      "declaredLicense": "BSD-2-Clause",
+      "noticeTexts": 1,
+      "source": "https://github.com/droundy/arrayref"
+    },
+    {
+      "name": "arrayvec",
+      "version": "0.7.8",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/bluss/arrayvec"
+    },
+    {
+      "name": "base64",
+      "version": "0.23.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/marshallpierce/rust-base64"
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/bitflags/bitflags"
+    },
+    {
+      "name": "by_address",
+      "version": "1.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/mbrubeck/by_address"
+    },
+    {
+      "name": "bytemuck",
+      "version": "1.25.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "noticeTexts": 3,
+      "source": "https://github.com/Lokathor/bytemuck"
+    },
+    {
+      "name": "bytemuck_derive",
+      "version": "1.12.1",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "noticeTexts": 3,
+      "source": "https://github.com/Lokathor/bytemuck"
+    },
+    {
+      "name": "byteorder-lite",
+      "version": "0.1.0",
+      "declaredLicense": "Unlicense OR MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/image-rs/byteorder-lite"
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/cfg-if"
+    },
+    {
+      "name": "chrono",
+      "version": "0.4.45",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/chronotope/chrono"
+    },
+    {
+      "name": "clipboard-win",
+      "version": "5.4.3",
+      "declaredLicense": "BSL-1.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/DoumanAsh/clipboard-win"
+    },
+    {
+      "name": "clru",
+      "version": "0.6.3",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/marmeladema/clru-rs"
+    },
+    {
+      "name": "color_quant",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/image-rs/color_quant.git"
+    },
+    {
+      "name": "const-field-offset",
+      "version": "0.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "const-field-offset-macro",
+      "version": "0.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "convert_case",
+      "version": "0.10.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/rutrum/convert-case"
+    },
+    {
+      "name": "countme",
+      "version": "3.0.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/matklad/countme"
+    },
+    {
+      "name": "crc32fast",
+      "version": "1.5.3",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/srijs/rust-crc32fast"
+    },
+    {
+      "name": "critical-section",
+      "version": "1.2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-embedded/critical-section"
+    },
+    {
+      "name": "crossbeam-channel",
+      "version": "0.5.17",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "name": "cursor-icon",
+      "version": "1.2.0",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "noticeTexts": 3,
+      "source": "https://github.com/rust-windowing/cursor-icon"
+    },
+    {
+      "name": "data-url",
+      "version": "0.3.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/servo/rust-url"
+    },
+    {
+      "name": "derive_more",
+      "version": "2.1.1",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/JelteF/derive_more"
+    },
+    {
+      "name": "derive_more-impl",
+      "version": "2.1.1",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/JelteF/derive_more"
+    },
+    {
+      "name": "displaydoc",
+      "version": "0.2.7",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/yaahc/displaydoc"
+    },
+    {
+      "name": "dpi",
+      "version": "0.1.2",
+      "declaredLicense": "Apache-2.0 AND MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-windowing/winit"
+    },
+    {
+      "name": "either",
+      "version": "1.19.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rayon-rs/either"
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.3",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/indexmap-rs/equivalent"
+    },
+    {
+      "name": "error-code",
+      "version": "3.4.0",
+      "declaredLicense": "BSL-1.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/DoumanAsh/error-code"
+    },
+    {
+      "name": "euclid",
+      "version": "0.22.14",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/servo/euclid"
+    },
+    {
+      "name": "fdeflate",
+      "version": "0.3.7",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/image-rs/fdeflate"
+    },
+    {
+      "name": "field-offset",
+      "version": "0.3.6",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/Diggsey/rust-field-offset"
+    },
+    {
+      "name": "fixed_decimal",
+      "version": "0.7.3",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "flate2",
+      "version": "1.1.10",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/flate2-rs"
+    },
+    {
+      "name": "float-cmp",
+      "version": "0.9.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/mikedilger/float-cmp"
+    },
+    {
+      "name": "foldhash",
+      "version": "0.2.0",
+      "declaredLicense": "Zlib",
+      "noticeTexts": 1,
+      "source": "https://github.com/orlp/foldhash"
+    },
+    {
+      "name": "font-types",
+      "version": "0.12.7",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/googlefonts/fontations"
+    },
+    {
+      "name": "fontdb",
+      "version": "0.24.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/RazrFalcon/fontdb"
+    },
+    {
+      "name": "fontique",
+      "version": "0.11.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/parley"
+    },
+    {
+      "name": "form_urlencoded",
+      "version": "1.2.3",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/servo/rust-url"
+    },
+    {
+      "name": "gif",
+      "version": "0.14.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/image-rs/image-gif"
+    },
+    {
+      "name": "harfrust",
+      "version": "0.12.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/harfbuzz/harfrust"
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.14.5",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/hashbrown"
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.16.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/hashbrown"
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/hashbrown"
+    },
+    {
+      "name": "heck",
+      "version": "0.5.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/withoutboats/heck"
+    },
+    {
+      "name": "htmlparser",
+      "version": "0.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/jdrouet/htmlparser.git"
+    },
+    {
+      "name": "i-slint-backend-selector",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "i-slint-backend-winit",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "i-slint-common",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "i-slint-compiler",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 6,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "i-slint-core",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "i-slint-core-macros",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "i-slint-renderer-software",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "icu_collections",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_decimal",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_decimal_data",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_locale_core",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_locale_fallback",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_locale_fallback_data",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_normalizer",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_normalizer_data",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_properties",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_provider",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_segmenter",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "icu_segmenter_data",
+      "version": "2.4.0",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "idna",
+      "version": "1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/servo/rust-url/"
+    },
+    {
+      "name": "idna_adapter",
+      "version": "1.2.2",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/hsivonen/idna_adapter"
+    },
+    {
+      "name": "image",
+      "version": "0.25.10",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/image-rs/image"
+    },
+    {
+      "name": "image-webp",
+      "version": "0.2.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/image-rs/image-webp"
+    },
+    {
+      "name": "imagesize",
+      "version": "0.15.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/Roughsketch/imagesize"
+    },
+    {
+      "name": "imgref",
+      "version": "1.12.3",
+      "declaredLicense": "CC0-1.0 OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/kornelski/imgref"
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.2",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/indexmap-rs/indexmap"
+    },
+    {
+      "name": "itertools",
+      "version": "0.15.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-itertools/itertools"
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.18",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/itoa"
+    },
+    {
+      "name": "jiff",
+      "version": "0.2.38",
+      "declaredLicense": "Unlicense OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/BurntSushi/jiff"
+    },
+    {
+      "name": "jiff-core",
+      "version": "0.1.1",
+      "declaredLicense": "Unlicense OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/BurntSushi/jiff"
+    },
+    {
+      "name": "jiff-tzdb",
+      "version": "0.1.9",
+      "declaredLicense": "Unlicense OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/BurntSushi/jiff"
+    },
+    {
+      "name": "jiff-tzdb-platform",
+      "version": "0.1.3",
+      "declaredLicense": "Unlicense OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/BurntSushi/jiff"
+    },
+    {
+      "name": "keyboard-types",
+      "version": "0.7.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/pyfisch/keyboard-types"
+    },
+    {
+      "name": "kurbo",
+      "version": "0.13.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/kurbo"
+    },
+    {
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang-nursery/lazy-static.rs"
+    },
+    {
+      "name": "libm",
+      "version": "0.2.16",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/rust-lang/compiler-builtins"
+    },
+    {
+      "name": "linebender_resource_handle",
+      "version": "0.1.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/raw_resource_handle"
+    },
+    {
+      "name": "litemap",
+      "version": "0.8.3",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "log",
+      "version": "0.4.34",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/log"
+    },
+    {
+      "name": "lyon_algorithms",
+      "version": "1.0.22",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/nical/lyon"
+    },
+    {
+      "name": "lyon_extra",
+      "version": "1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/nical/lyon"
+    },
+    {
+      "name": "lyon_geom",
+      "version": "1.0.20",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/nical/lyon"
+    },
+    {
+      "name": "lyon_path",
+      "version": "1.0.19",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/nical/lyon"
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "declaredLicense": "Unlicense OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/BurntSushi/memchr"
+    },
+    {
+      "name": "memmap2",
+      "version": "0.9.12",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/RazrFalcon/memmap2-rs"
+    },
+    {
+      "name": "memoffset",
+      "version": "0.9.1",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/Gilnaa/memoffset"
+    },
+    {
+      "name": "miniz_oxide",
+      "version": "0.8.9",
+      "declaredLicense": "MIT OR Zlib OR Apache-2.0",
+      "noticeTexts": 4,
+      "source": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide"
+    },
+    {
+      "name": "miniz_oxide",
+      "version": "0.9.1",
+      "declaredLicense": "MIT OR Zlib OR Apache-2.0",
+      "noticeTexts": 4,
+      "source": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide"
+    },
+    {
+      "name": "moxcms",
+      "version": "0.8.1",
+      "declaredLicense": "BSD-3-Clause OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/awxkee/moxcms.git"
+    },
+    {
+      "name": "muda",
+      "version": "0.19.3",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 3,
+      "source": "https://github.com/tauri-apps/muda"
+    },
+    {
+      "name": "natord",
+      "version": "1.0.9",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/lifthrasiir/rust-natord"
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-num/num-traits"
+    },
+    {
+      "name": "num_enum",
+      "version": "0.7.6",
+      "declaredLicense": "BSD-3-Clause OR MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/illicitonion/num_enum"
+    },
+    {
+      "name": "num_enum_derive",
+      "version": "0.7.6",
+      "declaredLicense": "BSD-3-Clause OR MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/illicitonion/num_enum"
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/matklad/once_cell"
+    },
+    {
+      "name": "parlance",
+      "version": "0.1.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/parley"
+    },
+    {
+      "name": "parley",
+      "version": "0.11.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/parley"
+    },
+    {
+      "name": "parley_data",
+      "version": "0.11.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/parley"
+    },
+    {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/servo/rust-url/"
+    },
+    {
+      "name": "pico-args",
+      "version": "0.5.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/RazrFalcon/pico-args"
+    },
+    {
+      "name": "pin-project",
+      "version": "1.1.13",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/taiki-e/pin-project"
+    },
+    {
+      "name": "pin-project-internal",
+      "version": "1.1.13",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/taiki-e/pin-project"
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.17",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/taiki-e/pin-project-lite"
+    },
+    {
+      "name": "pin-utils",
+      "version": "0.1.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/pin-utils"
+    },
+    {
+      "name": "pin-weak",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/sixtyfpsui/pin-weak"
+    },
+    {
+      "name": "png",
+      "version": "0.18.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/image-rs/image-png"
+    },
+    {
+      "name": "polycool",
+      "version": "0.4.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/kurbo"
+    },
+    {
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/taiki-e/portable-atomic"
+    },
+    {
+      "name": "potential_utf",
+      "version": "0.1.6",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "proc-macro-crate",
+      "version": "3.5.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/bkchr/proc-macro-crate"
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/proc-macro2"
+    },
+    {
+      "name": "pulldown-cmark",
+      "version": "0.13.6",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/raphlinus/pulldown-cmark"
+    },
+    {
+      "name": "pxfm",
+      "version": "0.1.30",
+      "declaredLicense": "BSD-3-Clause OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/awxkee/pxfm"
+    },
+    {
+      "name": "quick-error",
+      "version": "2.0.1",
+      "declaredLicense": "MIT/Apache-2.0",
+      "noticeTexts": 2,
+      "source": "http://github.com/tailhook/quick-error"
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/quote"
+    },
+    {
+      "name": "raw-window-handle",
+      "version": "0.6.2",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "noticeTexts": 3,
+      "source": "https://github.com/rust-windowing/raw-window-handle"
+    },
+    {
+      "name": "rayon",
+      "version": "1.12.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rayon-rs/rayon"
+    },
+    {
+      "name": "rayon-core",
+      "version": "1.13.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rayon-rs/rayon"
+    },
+    {
+      "name": "read-fonts",
+      "version": "0.41.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/googlefonts/fontations"
+    },
+    {
+      "name": "resvg",
+      "version": "0.48.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/resvg"
+    },
+    {
+      "name": "rgb",
+      "version": "0.8.53",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/kornelski/rust-rgb"
+    },
+    {
+      "name": "rowan",
+      "version": "0.17.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-analyzer/rowan"
+    },
+    {
+      "name": "roxmltree",
+      "version": "0.21.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/RazrFalcon/roxmltree"
+    },
+    {
+      "name": "rspolib",
+      "version": "0.1.2",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/mondeja/rspolib"
+    },
+    {
+      "name": "rustc-hash",
+      "version": "1.1.0",
+      "declaredLicense": "Apache-2.0/MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang-nursery/rustc-hash"
+    },
+    {
+      "name": "rustversion",
+      "version": "1.0.23",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/rustversion"
+    },
+    {
+      "name": "scoped-tls-hkt",
+      "version": "0.1.5",
+      "declaredLicense": "MIT/Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/Diggsey/scoped-tls-hkt"
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/bluss/scopeguard"
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/serde-rs/serde"
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/serde-rs/serde"
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/serde-rs/serde"
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.154",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/serde-rs/json"
+    },
+    {
+      "name": "simd-adler32",
+      "version": "0.3.10",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/mcountryman/simd-adler32"
+    },
+    {
+      "name": "simplecss",
+      "version": "0.2.2",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/simplecss"
+    },
+    {
+      "name": "siphasher",
+      "version": "1.0.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/jedisct1/rust-siphash"
+    },
+    {
+      "name": "skrifa",
+      "version": "0.44.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/googlefonts/fontations"
+    },
+    {
+      "name": "slab",
+      "version": "0.4.12",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/tokio-rs/slab"
+    },
+    {
+      "name": "slint",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "slint-macros",
+      "version": "1.18.1",
+      "declaredLicense": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "slotmap",
+      "version": "1.1.1",
+      "declaredLicense": "Zlib",
+      "noticeTexts": 1,
+      "source": "https://github.com/orlp/slotmap"
+    },
+    {
+      "name": "smallvec",
+      "version": "1.16.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/servo/rust-smallvec"
+    },
+    {
+      "name": "smol_str",
+      "version": "0.2.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-analyzer/smol_str"
+    },
+    {
+      "name": "smol_str",
+      "version": "0.3.7",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-lang/rust-analyzer/tree/master/lib/smol_str"
+    },
+    {
+      "name": "snafu",
+      "version": "0.8.9",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/shepmaster/snafu"
+    },
+    {
+      "name": "snafu-derive",
+      "version": "0.8.9",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/shepmaster/snafu"
+    },
+    {
+      "name": "softbuffer",
+      "version": "0.4.8",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-windowing/softbuffer"
+    },
+    {
+      "name": "spin_on",
+      "version": "0.1.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://crates.io/crates/spin_on/0.1.1"
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/storyyeller/stable_deref_trait"
+    },
+    {
+      "name": "static_assertions",
+      "version": "1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/nvzqz/static-assertions-rs"
+    },
+    {
+      "name": "strict-num",
+      "version": "0.1.1",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/RazrFalcon/strict-num"
+    },
+    {
+      "name": "strum",
+      "version": "0.28.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/Peternator7/strum"
+    },
+    {
+      "name": "strum_macros",
+      "version": "0.28.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/Peternator7/strum"
+    },
+    {
+      "name": "svgtypes",
+      "version": "0.16.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/svgtypes"
+    },
+    {
+      "name": "swash",
+      "version": "0.2.10",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/dfrg/swash"
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/syn"
+    },
+    {
+      "name": "syn",
+      "version": "3.0.9",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/syn"
+    },
+    {
+      "name": "synstructure",
+      "version": "0.14.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/mystor/synstructure"
+    },
+    {
+      "name": "sys-locale",
+      "version": "0.3.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/1Password/sys-locale"
+    },
+    {
+      "name": "taffy",
+      "version": "0.10.1",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/DioxusLabs/taffy"
+    },
+    {
+      "name": "text-size",
+      "version": "1.1.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/rust-analyzer/text-size"
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.21",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/thiserror"
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.21",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/dtolnay/thiserror"
+    },
+    {
+      "name": "tiny-skia",
+      "version": "0.12.0",
+      "declaredLicense": "BSD-3-Clause",
+      "noticeTexts": 1,
+      "source": "https://github.com/linebender/tiny-skia"
+    },
+    {
+      "name": "tiny-skia-path",
+      "version": "0.12.0",
+      "declaredLicense": "BSD-3-Clause",
+      "noticeTexts": 1,
+      "source": "https://github.com/linebender/tiny-skia/tree/master/path"
+    },
+    {
+      "name": "tinystr",
+      "version": "0.8.5",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "tinyvec",
+      "version": "1.13.3",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "noticeTexts": 3,
+      "source": "https://github.com/Lokathor/tinyvec"
+    },
+    {
+      "name": "toml_datetime",
+      "version": "1.1.2+spec-1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/toml-rs/toml"
+    },
+    {
+      "name": "toml_edit",
+      "version": "0.25.17+spec-1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/toml-rs/toml"
+    },
+    {
+      "name": "toml_parser",
+      "version": "1.1.5+spec-1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/toml-rs/toml"
+    },
+    {
+      "name": "toml_writer",
+      "version": "1.1.3+spec-1.1.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/toml-rs/toml"
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/tokio-rs/tracing"
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/tokio-rs/tracing"
+    },
+    {
+      "name": "typed-index-collections",
+      "version": "3.5.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/zheland/typed-index-collections"
+    },
+    {
+      "name": "unicase",
+      "version": "2.10.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/seanmonstar/unicase"
+    },
+    {
+      "name": "unicode-bidi",
+      "version": "0.3.18",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/servo/unicode-bidi"
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "declaredLicense": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/dtolnay/unicode-ident"
+    },
+    {
+      "name": "unicode-linebreak",
+      "version": "0.1.5",
+      "declaredLicense": "Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/axelf4/unicode-linebreak"
+    },
+    {
+      "name": "unicode-script",
+      "version": "0.5.8",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/unicode-rs/unicode-script"
+    },
+    {
+      "name": "unicode-segmentation",
+      "version": "1.13.3",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/unicode-rs/unicode-segmentation"
+    },
+    {
+      "name": "unicode-vo",
+      "version": "0.1.0",
+      "declaredLicense": "MIT/Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/RazrFalcon/unicode-vo"
+    },
+    {
+      "name": "unicode-width",
+      "version": "0.2.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/unicode-rs/unicode-width"
+    },
+    {
+      "name": "unicode-xid",
+      "version": "0.2.6",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 3,
+      "source": "https://github.com/unicode-rs/unicode-xid"
+    },
+    {
+      "name": "url",
+      "version": "2.5.9",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/servo/rust-url"
+    },
+    {
+      "name": "usvg",
+      "version": "0.48.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/linebender/resvg"
+    },
+    {
+      "name": "utf8_iter",
+      "version": "1.0.4",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 3,
+      "source": "https://github.com/hsivonen/utf8_iter"
+    },
+    {
+      "name": "uuid",
+      "version": "1.29.0",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/uuid-rs/uuid"
+    },
+    {
+      "name": "vtable",
+      "version": "0.5.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "vtable-macro",
+      "version": "0.5.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/slint-ui/slint"
+    },
+    {
+      "name": "webbrowser",
+      "version": "1.2.5",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/amodm/webbrowser-rs"
+    },
+    {
+      "name": "weezl",
+      "version": "0.1.12",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/image-rs/weezl"
+    },
+    {
+      "name": "windows",
+      "version": "0.62.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-collections",
+      "version": "0.3.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-core",
+      "version": "0.62.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-future",
+      "version": "0.3.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-implement",
+      "version": "0.60.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-interface",
+      "version": "0.59.3",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-numerics",
+      "version": "0.3.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-result",
+      "version": "0.4.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-strings",
+      "version": "0.5.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.52.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.52.6",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows-threading",
+      "version": "0.2.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.52.6",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "noticeTexts": 2,
+      "source": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "name": "winit",
+      "version": "0.30.13",
+      "declaredLicense": "Apache-2.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/rust-windowing/winit"
+    },
+    {
+      "name": "winnow",
+      "version": "1.0.4",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/winnow-rs/winnow"
+    },
+    {
+      "name": "writeable",
+      "version": "0.6.4",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "xmlwriter",
+      "version": "0.1.0",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/RazrFalcon/xmlwriter"
+    },
+    {
+      "name": "yazi",
+      "version": "0.2.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/dfrg/yazi"
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.4",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.4",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "zeno",
+      "version": "0.3.3",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "noticeTexts": 2,
+      "source": "https://github.com/dfrg/zeno"
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.8",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.8",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "zerotrie",
+      "version": "0.2.5",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "zerovec",
+      "version": "0.11.9",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "zerovec-derive",
+      "version": "0.11.7",
+      "declaredLicense": "Unicode-3.0",
+      "noticeTexts": 1,
+      "source": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "declaredLicense": "MIT",
+      "noticeTexts": 1,
+      "source": "https://github.com/dtolnay/zmij"
+    },
+    {
+      "name": "zune-core",
+      "version": "0.5.3",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "noticeTexts": 3,
+      "source": "https://github.com/etemesi254/zune-image"
+    },
+    {
+      "name": "zune-jpeg",
+      "version": "0.5.15",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "noticeTexts": 3,
+      "source": "https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+import { SubpixelImage } from "ambience.slint";
+// Explicit development probe only; production never presents this component.
+export component PixelProbeWindow inherits Window {
+    width: 96px; height: 96px; no-frame: true; background: #18243b;
+    in-out property <float> shift: 0;
+    SubpixelImage {
+        position-x: 32px + root.shift * 1px;
+        position-y: 32px + root.shift * 0.7px;
+        width: 32px; height: 32px; ink: #b5c8e8;
+        source: @image-url("../assets/icons/material/star.svg");
+    }
+}

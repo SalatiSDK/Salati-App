@@ -1,0 +1,47 @@
+// Decision 0004 update: one cached SVG at the nearest whole
+// physical pixel. The former four-copy sub-pixel blend lost ~20-25% brightness
+// between pixels (8-bit alpha per layer), which the owner saw as a glow pulse.
+// Motion here is slow and faint, so 1-physical-pixel steps are not visible,
+// while brightness stays constant and drawing costs a quarter as much.
+export component SubpixelImage inherits Rectangle {
+    in property <length> position-x;
+    in property <length> position-y;
+    in property <image> source;
+    in property <color> ink;
+    in property <float> strength: 0.14;
+    x: Math.round(root.position-x / 1phx) * 1phx;
+    y: Math.round(root.position-y / 1phx) * 1phx;
+    accessible-role: none;
+    Image {
+        width: root.width; height: root.height;
+        source: root.source; colorize: root.ink; image-rendering: smooth;
+        opacity: root.strength;
+        accessible-role: none;
+    }
+}
+
+export component Ambience inherits Rectangle {
+    in property <int> motif: 0;
+    in property <color> ink: #c7acf6;
+    in property <bool> running: false;
+    in property <float> unit: 1;
+    private property <duration> epoch: 0ms;
+    changed running => { if root.running { root.epoch = animation-tick(); } }
+    private property <float> seconds: root.running ? (animation-tick() - root.epoch) / 1s : 0;
+    clip: true;
+    accessible-role: none;
+    for origin[index] in [0.10,0.35,0.62,0.88,0.22,0.49,0.76,0.95,0.06,0.32,0.60,0.83]: SubpixelImage {
+        width: (root.motif == 1 ? 28px + mod(index,4)*8px : 10px + mod(index,4)*3px) * root.unit;
+        height: root.motif == 1 ? self.width * 0.65 : self.width;
+        position-x: (root.motif == 1 ? mod(origin + root.seconds*(0.006 + mod(index,3)*0.001),1.3) - 0.15
+            : origin + (0.012 + mod(index,3)*0.003)*Math.sin((root.seconds*6.2 + index*37)*1deg)
+                + 0.004*Math.sin((root.seconds*11.1 + index*61)*1deg)) * parent.width;
+        position-y: ([0.12,0.07,0.18,0.10,0.43,0.31,0.45,0.39,0.74,0.84,0.72,0.89][index]
+            + 0.016*Math.sin((root.seconds*4.3 + index*53)*1deg)) * parent.height;
+        source: root.motif == 1 ? @image-url("../assets/icons/material/cloud.svg")
+            : root.motif == 2 ? @image-url("../assets/icons/salati/sunset.svg")
+            : @image-url("../assets/icons/material/star.svg");
+        ink: root.ink;
+        strength: root.motif == 1 ? 0.10 : 0.14;
+    }
+}

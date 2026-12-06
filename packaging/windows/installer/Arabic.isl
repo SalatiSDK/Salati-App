@@ -1,0 +1,111 @@
+﻿; Arabic messages for Salati's installer, layered over Inno Setup's
+; Default.isl (untranslated messages fall back to English). Written for this
+; project; covers every screen the Salati installer and uninstaller show.
+
+[LangOptions]
+LanguageName=العربية
+LanguageID=$0401
+LanguageCodePage=0
+RightToLeft=yes
+
+[Messages]
+SetupAppTitle=التثبيت
+SetupWindowTitle=تثبيت %1
+UninstallAppTitle=الإزالة
+UninstallAppFullTitle=إزالة %1
+InformationTitle=معلومات
+ConfirmTitle=تأكيد
+ErrorTitle=خطأ
+SetupAlreadyRunning=برنامج التثبيت يعمل بالفعل.
+WindowsVersionNotSupported=هذا التطبيق يتطلب Windows 11.
+ExitSetupTitle=إنهاء التثبيت
+ExitSetupMessage=لم يكتمل التثبيت. إذا خرجت الآن فلن يُثبَّت التطبيق.%n%nيمكنك تشغيل برنامج التثبيت لاحقاً لإكماله.%n%nهل تريد الخروج؟
+AboutSetupMenuItem=&حول برنامج التثبيت...
+AboutSetupTitle=حول برنامج التثبيت
+ButtonBack=< &السابق
+ButtonNext=&التالي >
+ButtonInstall=&تثبيت
+ButtonOK=موافق
+ButtonCancel=إلغاء
+ButtonYes=&نعم
+ButtonYesToAll=نعم لل&كل
+ButtonNo=&لا
+ButtonNoToAll=لا ل&لكل
+ButtonFinish=&إنهاء
+ButtonBrowse=&استعراض...
+ButtonWizardBrowse=ا&ستعراض...
+ButtonNewFolder=&مجلد جديد
+SelectLanguageTitle=اختر لغة التثبيت
+SelectLanguageLabel=اختر اللغة المستخدمة أثناء التثبيت.
+ClickNext=اضغط «التالي» للمتابعة، أو «إلغاء» للخروج.
+WizardSelectTasks=خيارات إضافية
+SelectTasksDesc=ما الذي تريد إضافته؟
+SelectTasksLabel2=اختر ما تريد، ثم اضغط «التالي».
+WizardPreparing=التحضير للتثبيت
+PreparingDesc=يتم التحضير لتثبيت [name].
+ApplicationsFound=التطبيقات التالية تستخدم ملفات يجب تحديثها. يُفضَّل أن يغلقها برنامج التثبيت تلقائياً.
+ApplicationsFound2=التطبيقات التالية تستخدم ملفات يجب تحديثها. يُفضَّل أن يغلقها برنامج التثبيت تلقائياً، ثم يحاول إعادة تشغيلها بعد الانتهاء.
+CloseApplications=إغلاق التطبيقات &تلقائياً
+DontCloseApplications=&عدم إغلاق التطبيقات
+ErrorCloseApplications=تعذر إغلاق بعض التطبيقات تلقائياً. يُفضَّل إغلاقها قبل المتابعة.
+WizardInstalling=جارٍ التثبيت
+InstallingLabel=انتظر قليلاً حتى ينتهي تثبيت [name].
+StatusClosingApplications=جارٍ إغلاق التطبيقات...
+StatusCreateDirs=جارٍ إنشاء المجلدات...
+StatusExtractFiles=جارٍ نسخ الملفات...
+StatusCreateIcons=جارٍ إنشاء الاختصارات...
+StatusCreateIniEntries=جارٍ حفظ الإعدادات...
+StatusCreateRegistryEntries=جارٍ حفظ الإعدادات...
+StatusRegisterFiles=جارٍ تسجيل الملفات...
+StatusSavingUninstall=جارٍ حفظ معلومات الإزالة...
+StatusRunProgram=جارٍ إنهاء التثبيت...
+StatusRestartingApplications=جارٍ إعادة تشغيل التطبيقات...
+StatusRollback=جارٍ التراجع عن التغييرات...
+FinishedHeadingLabel=اكتمل تثبيت [name]
+FinishedLabelNoIcons=تم تثبيت [name] على جهازك.
+FinishedLabel=تم تثبيت [name] على جهازك، وتجده في قائمة «ابدأ».
+ClickFinish=اضغط «إنهاء» للخروج.
+RunEntryExec=تشغيل %1
+ConfirmUninstall=هل تريد إزالة %1 من جهازك؟
+OnlyAdminCanUninstall=لا يمكن إزالة هذا التطبيق إلا بصلاحيات المسؤول.
+UninstallStatusLabel=انتظر قليلاً حتى تنتهي إزالة %1.
+UninstalledAll=تمت إزالة %1 من جهازك.
+UninstalledMost=تمت إزالة %1.%n%nبقيت بعض العناصر ويمكنك حذفها يدوياً.
+UninstallDataCorrupted=الملف "%1" تالف، ولا يمكن الإزالة.
+WizardUninstalling=حالة الإزالة
+StatusUninstalling=جارٍ إزالة %1...
+UninstallOpenError=تعذر فتح الملف "%1"، ولا يمكن الإزالة.
+UninstallNotFound=الملف "%1" غير موجود، ولا يمكن الإزالة.
+
+WizardSelectDir=مكان التثبيت
+SelectDirDesc=أين تريد تثبيت [name]؟
+SelectDirLabel3=سيُثبَّت [name] في المجلد التالي.
+SelectDirBrowseLabel=للمتابعة اضغط «التالي». لاختيار مجلد آخر اضغط «استعراض».
+DiskSpaceGBLabel=يحتاج على الأقل [gb] GB من المساحة الفارغة.
+DiskSpaceMBLabel=يحتاج على الأقل [mb] MB من المساحة الفارغة.
+CannotInstallToNetworkDrive=لا يمكن التثبيت على محرك شبكة.
+CannotInstallToUNCPath=لا يمكن التثبيت على مسار شبكة (UNC).
+InvalidPath=اكتب مساراً كاملاً يبدأ بحرف المحرك، مثل:%n%nD:\Salati
+InvalidDrive=المحرك المختار غير موجود أو لا يمكن الوصول إليه. اختر غيره.
+DiskSpaceWarningTitle=المساحة غير كافية
+DiskSpaceWarning=يحتاج التثبيت %1 KB على الأقل، والمتاح في المحرك المختار %2 KB فقط.%n%nهل تريد المتابعة على أي حال؟
+DirNameTooLong=اسم المجلد أو المسار طويل جداً.
+InvalidDirName=اسم المجلد غير صالح.
+BadDirName32=لا يمكن أن يحتوي اسم المجلد على أي من هذه الرموز:%n%n%1
+DirExistsTitle=المجلد موجود
+DirExists=المجلد:%n%n%1%n%nموجود مسبقاً. هل تريد التثبيت فيه؟
+DirDoesntExistTitle=المجلد غير موجود
+DirDoesntExist=المجلد:%n%n%1%n%nغير موجود. هل تريد إنشاءه؟
+BrowseDialogTitle=اختيار مجلد
+BrowseDialogLabel=اختر مجلداً من القائمة ثم اضغط «موافق».
+NewFolderName=مجلد جديد
+
+[CustomMessages]
+AppName=صلاتي
+DesktopIcon=إنشاء اختصار على سطح المكتب
+StartWithWindows=تشغيل صلاتي مع Windows (مخفياً في منطقة الإشعارات)
+LaunchSalati=فتح صلاتي
+PrivacyNote=صلاتي لا يرسل أي بيانات شخصية. يسأل github.com عن الإصدارات الجديدة فقط، ويمكنك إيقاف ذلك من الإعدادات.
+PrivacyLink=سياسة الخصوصية: salatikw.com/privacy
+RemoveSettings=هل تريد حذف إعدادات صلاتي أيضاً؟%n%nاختر «لا» للاحتفاظ بها لتثبيت لاحق.
+FolderNotWritable=لا يمكن التثبيت في هذا المجلد لأنه يحتاج صلاحيات المسؤول:%n%n%1%n%nاختر مجلداً في حسابك أو على محرك آخر، مثل:%n%n%2

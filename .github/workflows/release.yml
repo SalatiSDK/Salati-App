@@ -1,0 +1,63 @@
+# Builds a release from a tag vX.Y.Z whose Cargo.toml says X.Y.Z: the release
+# EXE, the per-user installer and SHA256SUMS, uploaded as the artifact
+# "salati-release-X.Y.Z". It publishes nothing.
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build again, e.g. v1.0.2"
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - name: Check version
+        shell: pwsh
+        run: |
+          $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          if ("v$cargo" -ne $env:TAG) { Write-Output "::error::Cargo.toml says $cargo, tag is $env:TAG"; exit 1 }
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Tests
+        run: cargo test --release --locked --lib
+      - name: Build release EXE
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc --bin salati
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE) { exit 1 } }
+      - name: Build installer and checksums
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'release'
+          $info = ./packaging/windows/installer/build-installer.ps1 -Executable target/x86_64-pc-windows-msvc/release/salati.exe -OutputDirectory $out | ConvertFrom-Json
+          Copy-Item $info.installer (Join-Path $out 'Salati-Setup.exe')
+          Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Encoding utf8NoBOM (Join-Path $out 'SHA256SUMS.txt')
+          Get-Content (Join-Path $out 'SHA256SUMS.txt')
+          "OUT=$out" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "VERSION=$($info.version)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: salati-release-${{ env.VERSION }}
+          path: ${{ env.OUT }}/*
+          if-no-files-found: error
+          retention-days: 30

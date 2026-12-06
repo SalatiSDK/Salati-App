@@ -1,0 +1,1440 @@
+import { Ambience } from "ambience.slint";
+import {
+    SButton, SIconButton, SCard, SChoice, SQuickRow, SRow, SSection, SToggle, SStepper, SSlider, SText, Skin, Typography
+}
+from "controls.slint";
+import {
+    AudioState, NotificationState
+}
+from "types.slint";
+export struct PrayerRow {
+    id: int, name: string, time: string, active: bool, next: bool
+}
+export struct AudioOutput { id: string, name: string }
+export component MainWindow inherits Window {
+    title: root.development-mode ? "Salati | صلاتي — Development" : "Salati | صلاتي";
+    icon: @image-url("../assets/brand/logo.png");
+    no-frame: true;
+    full-screen: false;
+    preferred-width: 420px;
+    preferred-height: 720px;
+    min-width: 1px;
+    min-height: 1px;
+    max-width: 420px;
+    max-height: 720px;
+    default-font-family: root.arabic ? Typography.ui-ar : Typography.latin;
+    default-font-size: 14px*root.u;
+    background: @linear-gradient(180deg,root.palette-background,root.palette-background.brighter(10%));
+    in property <color> palette-background: #142b3b;
+    in property <color> palette-foreground: #f1f4f8;
+    in property <color> palette-muted: #c2d3dc;
+    in property <color> palette-accent: #a8c5e5;
+    in property <string> theme-label;
+    in-out property <bool> arabic: true;
+    in-out property <bool> window-fitted: false;
+    in-out property <bool> settings-open: false;
+    in-out property <bool> alert-status-open: false;
+    in property <bool> development-mode: true;
+    in property <string> source-label: "";
+    in property <string> data-detail: "";
+    in property <bool> settings-writable: false;
+    in property <bool> ledger-healthy: false;
+    in property <bool> diagnostics-healthy: false;
+    in property <bool> onboarding-complete: false;
+    in-out property <int> onboarding-step: 0;
+    in property <int> startup-state: 0;
+    in property <bool> startup-busy: false;
+    in property <string> startup-error;
+    in property <int> system-revision: 0;
+    in property <AudioState> audio-state: AudioState.ready;
+    in property <NotificationState> notification-state: NotificationState.ready;
+    in property <bool> muted: false;
+    in property <string> audio-error;
+    in property <[AudioOutput]> audio-outputs;
+    in property <string> audio-output-id;
+    in property <bool> minimize-to-tray: false;
+    in property <bool> auto-update-check: true;
+    in-out property <bool> outputs-busy: false;
+    in-out property <string> outputs-error;
+    in-out property <string> app-version;
+    in property <string> development-team;
+    in property <string> developer-ar;
+    in property <string> developer-en;
+    in-out property <bool> email-copied: false;
+    in-out property <int> update-state:0;
+    // A mandatory Store update is waiting (Partner Center "Make this update
+    // mandatory"): the window is gated until it is installed.
+    in-out property <bool> update-required:false;
+    in-out property <string> latest-version;
+    in-out property <string> update-notes-ar;
+    in-out property <string> update-notes-en;
+    in-out property <int> support-state:0;
+    callback export-support();
+    callback support-ready();
+    callback open-support-folder();
+    callback check-updates();
+    callback install-update();
+    callback open-support(int);
+    callback refresh-outputs();
+    callback set-output(string);
+    callback set-minimize-to-tray(bool);
+    callback set-auto-update-check(bool);
+    in-out property <int> audio-volume: 70;
+    in-out property <bool> volume-editing: false;
+    in-out property <int> sound-prayer-index: 0;
+    in property <[int]> sound-choices: [0,0,0,0,0];
+    in property <[int]> prayer-volumes: [70,70,70,70,70];
+    changed sound-prayer-index => {
+        root.audio-volume=root.prayer-volumes[root.sound-prayer-index];
+    }
+    in property <string> mute-until-label;
+    in property <bool> simulation: false;
+    in property <bool> browsing: false;
+    in property <bool> viewing-today: true;
+    in property <string> countdown: "--:--";
+    in property <string> countdown-major: "--";
+    in property <string> countdown-seconds: "--";
+    in property <string> state-label;
+    in property <string> date-label;
+    in property <string> hijri-label;
+    in property <int> hijri-offset: 0;
+    in property <string> status;
+    in property <int> location-index: 0;
+    in property <string> location-label;
+    in property <string> digits-label: "0123";
+    in property <string> clock-label: "12h";
+    in property <[PrayerRow]> rows;
+    in property <[int]> iqamas: [20,15,15,10,15];
+    in property <[bool]> alerts: [true,true,true,true,true];
+    in property <[bool]> extra-times: [true,true,true];
+    in property <bool> reduce-motion: false;
+    in-out property <bool> motion-active: false;
+    in-out property <bool> pointer-active:false;
+    in-out property <bool> keyboard-mode:false;
+    changed pointer-active => { Skin.pointer-active=root.pointer-active; }
+    changed keyboard-mode => { Skin.keyboard-mode=root.keyboard-mode; }
+    in property <int> selected-time: -1;
+    in property <int> motif: 0;
+    in-out property <int> settings-page: 0;
+    private property <length> content-top:root.development-mode?75px*root.u:48px*root.u;
+    private property <float> u: min(root.width/420px,root.height/720px);
+    private property <string> heading-font: root.arabic ? Typography.title-ar : Typography.latin;
+    private property <string> body-font: root.arabic ? Typography.body-ar : Typography.latin;
+    private property <string> number-font: root.arabic ? Typography.number-ar : Typography.latin;
+    private property <[string]> voice-names: root.arabic ? ["عبدالرحمن الهندي","أحمد النفيس","منصور الزهراني","مشاري العفاسي","ناصر القطامي","ياسر الفيلكاوي"] : ["Abdulrahman Alhindi","Ahmed Alnafis","Mansor Alzhrani","Meshary Alafasy","Nasser Alqatami","Yaser Faylakawi"];
+    in property <[string]> city-names;
+    private property <[string]> page-names: root.arabic ? ["الإعدادات","العرض","المنطقة","الإقامة","التنبيهات والصوت","التنبيهات والصوت","التطبيق","اختيار الصوت","حول صلاتي","مخرج الصوت"] : ["Settings","Display","City","Iqama","Alerts & sound","Alerts & sound","Application","Choose sound","About Salati","Audio output"];
+    callback set-sound(int,int);
+    callback set-volume(int);
+    callback set-prayer-volume(int,int);
+    callback preview-volume(int);
+    callback preference-action(int);
+    callback set-iqama(int,int);
+    callback set-iqama-text(int,string);
+    pure callback valid-iqama-input(string) -> bool;
+    callback set-prayer-enabled(int,bool);
+    callback set-hijri-offset(int);
+    callback select-time(int);
+    callback set-extra-time(int,bool);
+    callback set-reduce-motion(bool);
+    callback select-location(int);
+    callback scheduled-alert(string,color,color,color,color,int,int,bool) -> bool;
+    callback runtime-update();
+    callback startup-action(bool);
+    callback test-notification();
+    callback test-app-alert();
+    callback test-prayer-alert(int);
+    callback preview-audio();
+    callback play-prayer-audio(int);
+    in-out property <int> audio-prayer-index: -1;
+    callback stop-audio();
+    callback audio-started();
+    callback audio-finished();
+    callback cancel-pending-alert();
+    callback toggle-mute();
+    // Global shortcuts: 0 stop sound now, 1 mute.
+    in property <[string]> hotkey-labels: ["", ""];
+    in-out property <int> hotkey-recording: -1;
+    // 0 none, 1 typing key needs a modifier, 2 used by the other command, 3 taken by
+    // another app, 4 key not usable, 5 reminder: Shift+key blocks that character, 6 recorder unavailable.
+    // Keys are captured physically by the Rust bridge.
+    in property <int> hotkey-message: 0;
+    in property <int> hotkey-slot-error: -1;
+    callback begin-hotkey(int);
+    callback end-hotkey();
+    callback open-about();
+    callback language-changed(bool);
+    callback hide-main();
+    callback quit-app();
+    callback minimize-main();
+    pure function prayer-name(i: int) -> string {
+        return root.arabic ? ["الفجر","الظهر","العصر","المغرب","العشاء"][i] : ["Fajr","Dhuhr","Asr","Maghrib","Isha"][i];
+    }
+    function back() {
+        root.stop-audio();
+        if root.alert-status-open {
+            root.alert-status-open=false;
+        }
+        else if root.settings-page == 7 || root.settings-page == 9 {
+            root.settings-page=4;
+        }
+        else if root.settings-page != 0 {
+            root.settings-page=0;
+        }
+        else {
+            root.settings-open=false;
+        }
+        settings-body.content-y=0px;
+    }
+    function page(i: int) {
+        root.stop-audio();
+        root.settings-page=i;
+        if i == 9 { root.refresh-outputs(); }
+        if i == 6 { root.startup-action(false); }
+        root.alert-status-open=false;
+        settings-body.content-y=0px;
+    }
+    changed settings-open => {
+        settings-body.content-y=0px;
+    }
+    changed settings-page => {
+        settings-body.content-y=0px;
+    }
+    // Skin colours are set by the Rust bridge with each palette.
+    header := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: 48px*root.u;
+        WindowMoveArea {
+            width: parent.width;
+            height: parent.height;
+        }
+        Image {
+            x: 14px*root.u;
+            y: 9px*root.u;
+            width: 30px*root.u;
+            height: self.width;
+            source: @image-url("../assets/brand/logo.png");
+            image-fit: contain;
+        }
+        SText {
+            x: parent.width/2-55px*root.u;
+            width: 110px*root.u;
+            height: parent.height;
+            value: root.arabic ? "صلاتي" : "Salati";
+            font-family: root.heading-font;
+            font-size: 24px*root.u;
+            color: root.palette-accent;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+        SIconButton {
+            x: parent.width - 47px*root.u;
+            y: 5px*root.u;
+            unit: root.u;
+            source: @image-url("../assets/icons/material/close.svg");
+            label: root.arabic ? "إغلاق صلاتي" : "Close Salati";
+            clicked => {
+                root.quit-app();
+            }
+        }
+        SIconButton {
+            x: parent.width - 86px*root.u;
+            y: 5px*root.u;
+            unit: root.u;
+            source: @image-url("../assets/icons/material/remove.svg");
+            label: root.arabic ? "تصغير صلاتي" : "Minimize Salati";
+            clicked => {
+                root.minimize-main();
+            }
+        }
+    }
+    if root.development-mode:SText {
+        x: 12px*root.u;
+        y: 48px*root.u;
+        width: parent.width - 24px*root.u;
+        height: 27px*root.u;
+        value:root.arabic?"مواقيت تجريبية · للاختبار فقط":"Test times · development only";
+        color: root.palette-muted;
+        font-size: 10px*root.u;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+    if root.onboarding-complete && !root.settings-open: Rectangle {
+        x: 0px;
+        y:root.content-top;
+        width: parent.width;
+        height: parent.height - self.y;
+        hero := Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: 230px*root.u;
+            clip: true;
+            Ambience {width:parent.width;height:parent.height;unit:root.u;motif:root.motif;ink:root.palette-accent;
+                running:root.motion-active && !root.settings-open && root.onboarding-complete;}
+            SText {
+                x: 60px*root.u;
+                y: 0px;
+                width: parent.width - 120px*root.u;
+                height: 46px*root.u;
+                value: root.location-label;
+                color: root.palette-foreground;
+                font-size: 18px*root.u;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            SIconButton {
+                x: parent.width - 48px*root.u;
+                y: 3px*root.u;
+                unit: root.u;
+                source: @image-url("../assets/icons/material/settings.svg");
+                label: root.arabic ? "الإعدادات" : "Settings";
+                clicked => {
+                    root.settings-open=true;
+                    root.settings-page=0;
+                    root.startup-action(false);
+                }
+            }
+            if !root.browsing:HorizontalLayout {
+                x: 12px*root.u;
+                y: 45px*root.u;
+                width: parent.width - 24px*root.u;
+                height: 104px*root.u;
+                alignment: center;
+                spacing: 1px*root.u;
+                Text {
+                    text: root.countdown-major;
+                    height: 104px*root.u;
+                    font-family: root.number-font;
+                    font-size: 62px*root.u;
+                    color: root.palette-foreground;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    width: 62px*root.u;
+                    height: 104px*root.u;
+                    Text {
+                        y: 22px*root.u;
+                        width: parent.width;
+                        height: 74px*root.u;
+                        text: ":"+root.countdown-seconds;
+                        font-family: root.number-font;
+                        font-size: 29px*root.u;
+                        color: root.palette-foreground;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            if root.browsing:SText {x:24px*root.u;y:64px*root.u;width:parent.width - 48px*root.u;height:80px*root.u;
+                value:root.date-label;font-family:root.body-font;font-size:30px*root.u;color:root.palette-foreground;
+                horizontal-alignment:center;vertical-alignment:center;}
+            if !root.browsing: SText {
+                x: 20px*root.u;
+                y: 147px*root.u;
+                width: parent.width - 40px*root.u;
+                height: 43px*root.u;
+                value: root.state-label;
+                color: root.palette-foreground;
+                font-family: root.body-font;
+                font-size: 17px*root.u;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            // A filled pill, only while another day is shown,
+            // reads as a button that returns to the real current day.
+            if root.browsing: SButton {
+                x: (parent.width - self.width)/2;
+                y: 154px*root.u;
+                width: 168px*root.u;
+                height: 36px*root.u;
+                border-radius: self.height/2;
+                unit: root.u;
+                primary: true;
+                accent: root.palette-accent;
+                show-icon: true;
+                icon: @image-url("../assets/icons/material/calendar_today.svg");
+                text: root.arabic ? "العودة إلى اليوم" : "Back to today";
+                label: root.arabic ? "العودة إلى مواقيت اليوم الحالي" : "Return to today's prayer times";
+                clicked => {
+                    root.preference-action(7);
+                }
+            }
+            // A normal update is offered with a small pill; it opens the Updates section.
+            if root.update-state == 7 && !root.update-required && !root.browsing: SButton {
+                x: (parent.width - self.width)/2;
+                y: 192px*root.u;
+                width: 150px*root.u;
+                height: 30px*root.u;
+                border-radius: self.height/2;
+                unit: root.u;
+                show-icon: true;
+                icon: @image-url("../assets/icons/material/sync.svg");
+                text: root.arabic ? "يتوفر تحديث" : "Update available";
+                label: root.arabic ? "يتوفر تحديث لصلاتي، افتح التحديثات" : "A Salati update is available; open Updates";
+                clicked => {
+                    root.settings-open=true;
+                    root.page(6);
+                    root.startup-action(false);
+                }
+            }
+            if root.development-mode && root.selected-time < 0 && !root.browsing && root.update-state != 7: SButton {
+                x: parent.width/2-80px*root.u;
+                y: 192px*root.u;
+                width: 160px*root.u;
+                height: 30px*root.u;
+                unit: root.u;
+                flat: true;
+                text: root.arabic ? "محاكاة موعد وتنبيه" : "Simulate prayer alert";
+                clicked => {
+                    root.preference-action(5);
+                }
+            }
+        }
+        date-band := Rectangle {
+            y: hero.height;
+            width: parent.width;
+            height: 44px*root.u;
+            background: #ffffff10;
+            SIconButton {
+                x: 12px*root.u;
+                y: 3px*root.u;
+                unit: root.u;
+                source: @image-url("../assets/icons/material/chevron_left.svg");
+                label: root.arabic ? "اليوم السابق" : "Previous day";
+                clicked => {
+                    root.preference-action(8);
+                }
+            }
+            SIconButton {
+                x: parent.width - 50px*root.u;
+                y: 3px*root.u;
+                unit: root.u;
+                source: @image-url("../assets/icons/material/chevron_right.svg");
+                label: root.arabic ? "اليوم التالي" : "Next day";
+                clicked => {
+                    root.preference-action(9);
+                }
+            }
+            SText {x:54px*root.u;width:parent.width - 108px*root.u;height:parent.height;
+                value:root.date-label+" · "+root.hijri-label;font-family:root.body-font;
+                color:root.palette-foreground;font-size:14px*root.u;horizontal-alignment:center;vertical-alignment:center;}
+        }
+
+        VerticalLayout {
+            x: 0px;
+            y: date-band.y+date-band.height;
+            width: parent.width;
+            height: parent.height - self.y;
+            spacing: 0px;
+            for row[index] in root.rows: Rectangle {
+                vertical-stretch: 1;
+                min-height: 40px*root.u;
+                background: row.active ? #ffffff12 : touch.pressed && root.viewing-today ? #ffffff0c : focus.has-focus && root.keyboard-mode && root.viewing-today ? #ffffff08 : transparent;
+                SText {
+                    x:root.arabic?25px*root.u:250px*root.u;
+                    width:150px*root.u;
+                    height: parent.height;
+                    value: row.time;
+                    font-family: root.number-font;
+                    font-size:17px*root.u;
+                    color:root.palette-foreground;
+                    horizontal-alignment: root.arabic ? left : right;
+                    vertical-alignment: center;
+                }
+                SText {
+                    x:root.arabic?244px*root.u:25px*root.u;
+                    width:150px*root.u;
+                    height: parent.height;
+                    value: row.name;
+                    font-size: 17px*root.u;
+                    color:root.palette-foreground;
+                    horizontal-alignment: root.arabic ? right : left;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    width: parent.width;
+                    background: #0000000b;
+                }
+                if row.next && !root.browsing:Rectangle {
+                    x:182px*root.u;y:(parent.height - self.height)/2;width:58px*root.u;height:28px*root.u;
+                    border-radius:9px*root.u;background:#ffffff0b;
+                    SText {width:parent.width;height:parent.height;font-size:10px*root.u;color:root.palette-accent;
+                        value:root.arabic?"القادم":"Next";horizontal-alignment:center;vertical-alignment:center;}
+                }
+                accessible-role: button;
+                accessible-label: row.name+" "+row.time;
+                accessible-enabled:root.viewing-today;
+                accessible-action-default => {
+                    if root.viewing-today { root.select-time(row.id); }
+                }
+                forward-focus: focus;
+                touch := TouchArea {
+                    enabled:root.viewing-today;
+                    clicked => {
+                        focus.focus();
+                        if root.viewing-today { root.select-time(row.id); }
+                    }
+                }
+                focus := FocusScope {
+                    enabled:root.viewing-today;
+                    width: 0px;
+                    height: 0px;
+                    key-pressed(e) => {
+                        if e.text == Key.Return || e.text == Key.Space {
+                            if root.viewing-today { root.select-time(row.id); }
+                            return accept;
+                        }
+                        return reject;
+                    }
+                }
+            }
+        }
+        if root.rows.length == 0:SText {
+            x:30px*root.u;y:date-band.y+date-band.height+32px*root.u;width:parent.width - 60px*root.u;height:110px*root.u;
+            value:root.arabic?"المواقيت غير متاحة لهذا اليوم. سيتم تنزيلها عند توفر اتصال بالإنترنت.":"Times are unavailable for this day. They will download when an internet connection is available.";
+            wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;horizontal-alignment:center;
+        }
+    }
+    if root.settings-open: Rectangle {
+        x: 16px*root.u;
+        y:root.development-mode?78px*root.u:56px*root.u;
+        width: parent.width - 32px*root.u;
+        height: 48px*root.u;
+        SIconButton {
+            x: root.arabic ? parent.width - 38px*root.u : 0px;
+            y: 3px*root.u;
+            unit: root.u;
+            source: root.arabic ? @image-url("../assets/icons/material/chevron_right.svg") : @image-url("../assets/icons/material/chevron_left.svg");
+            label: root.arabic ? "رجوع" : "Back";
+            clicked => {
+                root.back();
+            }
+        }
+        SText {
+            x: 45px*root.u;
+            width: parent.width - 90px*root.u;
+            height: parent.height;
+            value: root.alert-status-open ? (root.arabic ? "حالة التنبيهات" : "Alert status") : root.page-names[root.settings-page];
+            font-size: 21px*root.u;
+            color: root.palette-foreground;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+    if !root.onboarding-complete && !root.settings-open: HorizontalLayout {
+        x: 16px*root.u;
+        y: parent.height - 60px*root.u;
+        width: parent.width - 32px*root.u;
+        height: 40px*root.u;
+        spacing: 10px*root.u;
+        // RTL: the forward action sits on the left in Arabic.
+        if root.arabic: SButton {
+            unit: root.u;
+            primary: true;
+            horizontal-stretch: 1;
+            text: root.onboarding-step < 2 ? "التالي" : "ابدأ";
+            clicked => {
+                if root.onboarding-step < 2 { root.onboarding-step += 1; if root.onboarding-step == 2 { root.startup-action(false); } } else { root.preference-action(12); }
+            }
+        }
+        if root.onboarding-step > 0: SButton {
+            unit: root.u;
+            width: 110px*root.u;
+            text: root.arabic ? "السابق" : "Back";
+            clicked => { root.onboarding-step -= 1; }
+        }
+        if !root.arabic: SButton {
+            unit: root.u;
+            primary: true;
+            horizontal-stretch: 1;
+            text: root.onboarding-step < 2 ? "Next" : "Start";
+            clicked => {
+                if root.onboarding-step < 2 { root.onboarding-step += 1; if root.onboarding-step == 2 { root.startup-action(false); } } else { root.preference-action(12); }
+            }
+        }
+    }
+    settings-body := Flickable {
+        visible: root.settings-open || !root.onboarding-complete;
+        x: 16px*root.u;
+        y:root.settings-open?(root.development-mode?130px:112px)*root.u:88px*root.u;
+        width: parent.width - 32px*root.u;
+        height: parent.height - self.y - (root.onboarding-complete || root.settings-open ? 12px : 78px)*root.u;
+        content-width: self.width;
+        content-height: max(self.height,settings-column.preferred-height);
+        mouse-drag-pan-enabled: false;
+        settings-column := VerticalLayout {
+            width: settings-body.width;
+            spacing: 13px*root.u;
+            padding-bottom: 12px*root.u;
+            alignment: start;
+            if !root.settings-writable: VerticalLayout {
+                spacing: 7px*root.u;
+                SText {
+                    height: 44px*root.u;
+                    value: root.arabic ? "تعذر حفظ التغييرات؛ الملف الأصلي محفوظ." : "Changes cannot be saved; original file preserved.";
+                    wrap: word-wrap;
+                    color: root.palette-accent;
+                }
+                SButton {unit:root.u;text:root.arabic?"إعادة فحص الإعدادات":"Retry settings storage";clicked=>{root.preference-action(20);}}
+            }
+            // First-run wizard: one topic per step, Back/Next in the
+            // fixed bar below. Everything here stays changeable in Settings.
+            if !root.onboarding-complete && !root.settings-open: VerticalLayout {
+                spacing: 14px*root.u;
+                HorizontalLayout {
+                    height: 22px*root.u;
+                    spacing: 6px*root.u;
+                    alignment: root.arabic ? end : start;
+                    if !root.arabic: SText {width:90px*root.u;value:"Step "+(root.onboarding-step+1)+" of 3";color:root.palette-muted;font-size:12px*root.u;vertical-alignment:center;}
+                    for k in (root.arabic ? [2,1,0] : [0,1,2]): Rectangle {
+                        y: 8px*root.u;
+                        width: (k == root.onboarding-step ? 26px : 10px)*root.u;
+                        height: 6px*root.u;
+                        border-radius: 3px*root.u;
+                        background: k <= root.onboarding-step ? root.palette-accent : #ffffff26;
+                        animate width, background { duration: 180ms; easing: ease-out; }
+                    }
+                    if root.arabic: SText {width:110px*root.u;value:"الخطوة "+(["١","٢","٣"][root.onboarding-step])+" من ٣";color:root.palette-muted;font-size:12px*root.u;vertical-alignment:center;horizontal-alignment:right;}
+                }
+                if root.onboarding-step == 0: VerticalLayout {
+                    spacing: 14px*root.u;
+                SText {
+                    height:48px*root.u;
+                    value:root.arabic?"أهلاً بك في صلاتي":"Welcome to Salati";
+                    font-family:root.heading-font;
+                    font-size:28px*root.u;
+                    color:root.palette-foreground;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                    wrap:word-wrap;
+                }
+                SText {
+                    height:44px*root.u;
+                    value:root.development-mode?(root.arabic?"مواقيت وهمية للاختبار فقط. لا تعتمد عليها للصلاة.":"Synthetic times for testing only."):(root.arabic?"اختر طريقة عرض التطبيق. يمكنك تغييرها لاحقاً من الإعدادات.":"Choose how Salati looks. You can change this later in Settings.");
+                    font-family:root.body-font;
+                    color:root.palette-muted;
+                    wrap:word-wrap;
+                    vertical-alignment:top;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                    SCard {
+                        unit: root.u;
+                        SQuickRow {
+                            unit:root.u;arabic:root.arabic;accent:root.palette-accent;
+                            text:root.arabic?"اللغة":"Language";
+                            icon:@image-url("../assets/icons/material/language.svg");
+                            options:["ع","EN"];
+                            selected:root.arabic?0:1;
+                            chosen(i)=> {
+                                if i!=(root.arabic?0:1) {
+                                    root.preference-action(0);
+                                }
+                            }
+                        }
+                        SQuickRow {
+                            unit:root.u;arabic:root.arabic;accent:root.palette-accent;
+                            text:root.arabic?"الأرقام":"Numbers";
+                            icon:@image-url("../assets/icons/material/numbers.svg");
+                            options:["١٢٣","123"];
+                            selected:root.digits-label=="0123"?1:0;
+                            chosen(i)=> {
+                                if i!=(root.digits-label=="0123"?1:0) {
+                                    root.preference-action(1);
+                                }
+                            }
+                        }
+                        SQuickRow {
+                            unit:root.u;arabic:root.arabic;accent:root.palette-accent;
+                            text:root.arabic?"نظام الساعة":"Time format";
+                            icon:@image-url("../assets/icons/material/schedule.svg");
+                            options:["12H","24H"];
+                            selected:root.clock-label=="12h"?0:1;
+                            chosen(i)=> {
+                                if i!=(root.clock-label=="12h"?0:1) {
+                                    root.preference-action(2);
+                                }
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: 0px;
+                        for row in root.rows: Rectangle {
+                            height: row.next ? 64px*root.u : 0px;
+                            visible: row.next;
+                            clip: true;
+                            SCard {
+                                unit: root.u;
+                                Rectangle {
+                                    height: 64px*root.u;
+                                    SText {
+                                        x: 16px*root.u;
+                                        width: parent.width - 32px*root.u;
+                                        height: 26px*root.u;
+                                        y: 8px*root.u;
+                                        value: root.arabic ? "معاينة: الصلاة القادمة" : "Preview: next prayer";
+                                        color: root.palette-muted;
+                                        font-size: 12px*root.u;
+                                        horizontal-alignment: root.arabic ? right : left;
+                                    }
+                                    SText {
+                                        x: 16px*root.u;
+                                        width: parent.width - 32px*root.u;
+                                        height: 28px*root.u;
+                                        y: 30px*root.u;
+                                        value: row.name + "   " + row.time;
+                                        color: root.palette-foreground;
+                                        font-size: 18px*root.u;
+                                        horizontal-alignment: root.arabic ? right : left;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if root.onboarding-step == 1: VerticalLayout {
+                    spacing: 12px*root.u;
+                SText {
+                    height:48px*root.u;
+                    value:root.arabic?"اختر منطقتك":"Choose your area";
+                    font-family:root.heading-font;
+                    font-size:26px*root.u;
+                    color:root.palette-foreground;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                    wrap:word-wrap;
+                }
+                SText {
+                    height:40px*root.u;
+                    value:root.arabic?"اختر منطقتك ليتم ضبط المواقيت عليها.":"Choose your area to set the prayer times for it.";
+                    font-family:root.body-font;
+                    color:root.palette-muted;
+                    wrap:word-wrap;
+                    vertical-alignment:top;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                    // Same list as Settings → City.
+                    SCard {unit:root.u;
+                        for name[index] in root.city-names:SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                            text:name;selected:root.location-index==index;arrow:false;clicked=>{root.select-location(index);}}
+                    }
+                }
+                if root.onboarding-step == 2: VerticalLayout {
+                    spacing: 14px*root.u;
+                SText {
+                    height:48px*root.u;
+                    value:root.arabic?"صلاتي في الخلفية":"Salati in the background";
+                    font-family:root.heading-font;
+                    font-size:26px*root.u;
+                    color:root.palette-foreground;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                    wrap:word-wrap;
+                }
+                SText {
+                    height:62px*root.u;
+                    value:root.arabic?"ليصلك الأذان في وقته، يبقى صلاتي يعمل بهدوء في منطقة الإشعارات.":"To play the adhan on time, Salati keeps running quietly in the notification area.";
+                    font-family:root.body-font;
+                    color:root.palette-muted;
+                    wrap:word-wrap;
+                    vertical-alignment:top;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                    SCard {unit:root.u;
+                        SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                            show-icon:true;icon:@image-url("../assets/icons/material/play_arrow.svg");
+                            text:root.arabic?"التشغيل تلقائياً مع Windows":"Start automatically with Windows";checked:root.startup-state==8;
+                            enabled:!root.startup-busy && (root.startup-state==8 || root.startup-state==9);
+                            toggled(v)=>{root.startup-action(true);}}
+                        SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                            show-icon:true;icon:@image-url("../assets/icons/material/remove.svg");
+                            text:root.arabic?"التصغير إلى منطقة الإشعارات":"Minimize to the system tray";checked:root.minimize-to-tray;toggled(v)=>{root.set-minimize-to-tray(v);}}
+                    }
+                if root.startup-error!="":SText {
+                    height:36px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;font-size:12px*root.u;
+                    horizontal-alignment:root.arabic?right:left;
+                    value:root.arabic?"تعذر تغيير التشغيل مع Windows.":"Could not change start with Windows.";
+                }
+                SText {
+                    height:44px*root.u;
+                    value:root.arabic?"زر الإغلاق ينهي التطبيق. كل الخيارات متاحة لاحقاً في الإعدادات.":"Close exits the app. Every option is available later in Settings.";
+                    font-family:root.body-font;
+                    color:root.palette-muted;
+                    wrap:word-wrap;
+                    vertical-alignment:top;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                }
+            }
+            if root.settings-open && root.settings-page == 0 && !root.alert-status-open: VerticalLayout {
+                spacing: 13px*root.u;
+                SText {
+                    height:24px*root.u;
+                    value:root.arabic?"الإعدادات العامة":"General settings";
+                    color:root.palette-muted;
+                    font-size:12px*root.u;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                SCard {
+                    unit: root.u;
+                    SQuickRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        text:root.arabic?"اللغة":"Language";
+                        icon:@image-url("../assets/icons/material/language.svg");
+                        options:["ع","EN"];
+                        selected:root.arabic?0:1;
+                        accent:root.palette-accent;
+                        chosen(i)=> {
+                            if i!=(root.arabic?0:1) {
+                                root.preference-action(0);
+                            }
+                        }
+                    }
+                    SQuickRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        text:root.arabic?"الأرقام":"Numbers";
+                        icon:@image-url("../assets/icons/material/numbers.svg");
+                        options:["١٢٣","123"];
+                        selected:root.digits-label=="0123"?1:0;
+                        accent:root.palette-accent;
+                        chosen(i)=> {
+                            if i!=(root.digits-label=="0123"?1:0) {
+                                root.preference-action(1);
+                            }
+                        }
+                    }
+                    SQuickRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        text:root.arabic?"نظام الساعة":"Time format";
+                        icon:@image-url("../assets/icons/material/schedule.svg");
+                        options:["12H","24H"];
+                        selected:root.clock-label=="12h"?0:1;
+                        accent:root.palette-accent;
+                        chosen(i)=> {
+                            if i!=(root.clock-label=="12h"?0:1) {
+                                root.preference-action(2);
+                            }
+                        }
+                    }
+                }
+                SText {
+                    height:24px*root.u;
+                    value:root.arabic?"الصلاة":"Prayer";
+                    color:root.palette-muted;
+                    font-size:12px*root.u;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                SCard {
+                    unit: root.u;
+                    SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        show-icon:true;
+                        icon:@image-url("../assets/icons/material/location_on.svg");
+                        text:root.arabic?"المدينة":"City";
+                        value:root.city-names[root.location-index];
+                        value-width:170px*root.u;
+                        clicked=> {
+                            root.page(2);
+                        }
+                    }
+                    SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        show-icon:true;
+                        icon:@image-url("../assets/icons/material/visibility.svg");
+                        text:root.arabic?"المواقيت الإضافية":"Additional times";
+                        clicked=> {
+                            root.page(1);
+                        }
+                    }
+                    SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        show-icon:true;
+                        icon:@image-url("../assets/icons/material/schedule.svg");
+                        text:root.arabic?"الإقامة":"Iqama";
+                        clicked=> {
+                            root.page(3);
+                        }
+                    }
+                    SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        show-icon:true;
+                        icon:@image-url("../assets/icons/material/notifications.svg");
+                        text:root.arabic?"التنبيهات والصوت":"Alerts & sound";
+                        clicked=> {
+                            root.page(4);
+                        }
+                    }
+                }
+                SText {
+                    height:24px*root.u;
+                    value:root.arabic?"التاريخ الهجري":"Hijri date";
+                    color:root.palette-muted;
+                    font-size:12px*root.u;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                SCard {
+                    unit: root.u;
+                    Rectangle {
+                        height:100px*root.u;
+                        SText {
+                            x:16px*root.u;
+                            y:4px*root.u;
+                            width:parent.width - 32px*root.u;
+                            height:38px*root.u;
+                            value:root.arabic?"تصحيح التاريخ":"Correction";
+                            color:Skin.foreground;
+                            font-size:14px*root.u;
+                            vertical-alignment:center;
+                            horizontal-alignment:root.arabic?right:left;
+                        }
+                        SChoice {
+                            x:30px*root.u;
+                            y:50px*root.u;
+                            width:parent.width - 60px*root.u;
+                            unit:root.u;
+                            options:["−2","−1","0","+1","+2"];
+                            selected:root.hijri-offset+2;
+                            ink:root.palette-foreground;
+                            chosen(i)=> {
+                                root.set-hijri-offset(i - 2);
+                            }
+                        }
+                    }
+                }
+                SText {
+                    height:24px*root.u;
+                    value:root.arabic?"التطبيق والدعم":"App & support";
+                    color:root.palette-muted;
+                    font-size:12px*root.u;
+                    vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                }
+                SCard {
+                    unit: root.u;
+                    SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        show-icon:true;
+                        icon:@image-url("../assets/icons/material/tune.svg");
+                        text:root.arabic?"التطبيق":"Application";
+                        clicked=> {
+                            root.page(6);
+                        }
+                    }
+                    SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        show-icon:true;
+                        icon:@image-url("../assets/icons/material/info.svg");
+                        text:root.arabic?"حول صلاتي":"About Salati";
+                        clicked=> {
+                            root.page(8);
+                        }
+                    }
+                }
+            }
+            if root.settings-open && root.settings-page == 1 && !root.alert-status-open:VerticalLayout {
+                spacing:13px*root.u;
+                SCard {unit:root.u;
+                    for title[index] in (root.arabic?["الشروق","منتصف الليل","الثلث الأخير"]:["Sunrise","Midnight","Last third"]):SToggle {
+                        unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                        text:title;checked:root.extra-times[index];toggled(value)=>{root.set-extra-time(index,value);}
+                    }
+                }
+                SText {height:70px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;
+                    value:root.arabic?"أظهر الأوقات الإضافية التي تريدها. تبقى الصلوات الخمس ظاهرة دائماً.":"Choose additional times to display. The five daily prayers always remain visible.";}
+            }
+            if root.settings-open && root.settings-page == 2 && !root.alert-status-open:VerticalLayout {
+                SCard {unit:root.u;
+                    for name[index] in root.city-names:SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        text:name;selected:root.location-index==index;arrow:false;clicked=>{root.select-location(index);}}
+                }
+            }
+            if root.settings-open && root.settings-page == 3 && !root.alert-status-open: VerticalLayout {
+                spacing:13px*root.u;
+                SCard {
+                    unit: root.u;
+                    for value[index] in root.iqamas:Rectangle {
+                        height:64px*root.u;
+                        SText {
+                            x:root.arabic?162px*root.u:16px*root.u;
+                            width:parent.width - 180px*root.u;
+                            height:parent.height;
+                            value:root.prayer-name(index);
+                            color:Skin.foreground;
+                            font-size:16px*root.u;
+                            vertical-alignment:center;
+                            horizontal-alignment:root.arabic?right:left;
+                        }
+                        SStepper {
+                            x:root.arabic?14px*root.u:parent.width - 146px*root.u;
+                            y:13px*root.u;
+                            unit:root.u;
+                            light:true;
+                            ink:Skin.foreground;
+                            value:value;
+                            minimum:0;
+                            maximum:50;
+                            label:root.prayer-name(index);
+                            valid-input(value)=>{return root.valid-iqama-input(value);}
+                            submitted(value)=>{root.set-iqama-text(index,value);}
+                            edited(v)=> {
+                                root.set-iqama(index,v);
+                            }
+                        }
+                        Rectangle {
+                            x:14px*root.u;
+                            y:parent.height - 1px;
+                            width:parent.width - 28px*root.u;
+                            height:1px;
+                            background:#ffffff0a;
+                        }
+                    }
+                }
+                            SText {
+                    height:76px*root.u;
+                    value:root.arabic?"يبدأ عداد الإقامة بعد الأذان للمدة التي تختارها، ثم ينتقل إلى الموعد التالي.":"After adhan, count down your chosen iqama delay before showing the next prayer.";
+                    color:root.palette-muted;
+                    wrap:word-wrap;
+                    vertical-alignment:center;
+                }
+            }
+            if root.settings-open && (root.settings-page == 4 || root.settings-page == 5) && !root.alert-status-open: VerticalLayout {
+                spacing:13px*root.u;
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"تحكم سريع":"Quick controls";}
+                SCard {
+                    unit:root.u;
+                    SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                        show-icon:true;icon:@image-url("../assets/icons/material/volume_up.svg");
+                        text:root.arabic?"كتم الصوت":"Mute sound";checked:root.muted;
+                        toggled(v)=>{if v!=root.muted {root.toggle-mute();}}}
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:false;
+                        show-icon:true;icon:@image-url("../assets/icons/material/stop.svg");
+                        text:root.arabic?"إيقاف الصوت الآن":"Stop sound now";
+                        value:root.audio-state==AudioState.requested?(root.arabic?"يعمل الآن":"Playing"):(root.arabic?"لا يوجد صوت":"Nothing playing");
+                        value-width:110px*root.u;
+                        clicked=>{root.stop-audio();}}
+                }
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"اختصارات لوحة المفاتيح":"Keyboard shortcuts";}
+                SCard {
+                    unit:root.u;
+                    for name[slot] in (root.arabic?["إيقاف الصوت الآن","كتم الصوت / إلغاؤه"]:["Stop sound now","Mute / unmute"]):SRow {
+                        unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:false;
+                        show-icon:true;icon:slot==0?@image-url("../assets/icons/material/stop.svg"):@image-url("../assets/icons/material/volume_up.svg");
+                        text:name;value-width:150px*root.u;
+                        value:root.hotkey-recording==slot?(root.arabic?"اضغط الاختصار…":"Press keys…")
+                            :root.hotkey-labels[slot]!=""?root.hotkey-labels[slot]:(root.arabic?"غير محدد":"Not set");
+                        clicked=>{
+                            if root.hotkey-recording>=0 {root.end-hotkey();}
+                            root.hotkey-recording=slot;
+                            root.begin-hotkey(slot);
+                            hotkey-capture.focus();
+                        }
+                    }
+                }
+                if root.hotkey-recording>=0 || root.hotkey-message!=0:SText {
+                    height:40px*root.u;wrap:word-wrap;font-size:12px*root.u;vertical-alignment:center;
+                    horizontal-alignment:root.arabic?right:left;
+                    color:root.hotkey-message!=0?root.palette-accent:root.palette-muted;
+                    value:root.hotkey-message==2?(root.arabic?"هذا الاختصار مستخدم للأمر الآخر.":"That shortcut is already used for the other command.")
+                        :root.hotkey-message==3?(root.arabic?"هذا الاختصار يستخدمه برنامج آخر؛ اختر غيره.":"Another app already uses that shortcut; choose another.")
+                        :root.hotkey-message==4?(root.arabic?"هذا المفتاح لا يصلح اختصاراً؛ جرّب غيره.":"That key cannot be a shortcut; try another.")
+                        :root.hotkey-message==6?(root.arabic?"تعذر تسجيل الاختصار الآن.":"The shortcut recorder is unavailable.")
+                        :(root.arabic?"Esc للإلغاء · Backspace لحذف الاختصار":"Esc cancels · Backspace removes the shortcut");
+                }
+                // Keeps keyboard focus while recording; the keys themselves are read
+                // physically by the Rust bridge before Slint sees them.
+                hotkey-capture := FocusScope {
+                    width:0px;height:0px;
+                    key-pressed(e)=>{ return root.hotkey-recording>=0 ? accept : reject; }
+                    focus-changed-event=>{
+                        if !self.has-focus && root.hotkey-recording>=0 {root.end-hotkey();}
+                    }
+                }
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"التنبيه والأذان لكل صلاة":"Alert and adhan per prayer";}
+                SCard {
+                    unit:root.u;
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        show-icon:true;icon:@image-url("../assets/icons/material/tune.svg");
+                        text:root.arabic?"مخرج الصوت":"Audio output";
+                        value:root.audio-output-id==""?(root.arabic?"الافتراضي":"Default"):(root.arabic?"مخصص":"Custom");
+                        clicked=>{root.page(9);}
+                    }
+                }
+                SCard {
+                    unit:root.u;
+                    for choice[index] in root.sound-choices:Rectangle {
+                        height:82px*root.u;
+                        Rectangle {
+                            x:root.arabic?68px*root.u:0px; width:parent.width - 68px*root.u; height:parent.height;
+                            border-radius:9px*root.u;clip:true;
+                            background:voice-touch.pressed ? #ffffff12 : (voice-touch.has-hover && Skin.pointer-active) || (voice-focus.has-focus && Skin.keyboard-mode) ? #ffffff08 : transparent;
+                            Image {x:root.arabic?10px*root.u:parent.width - 28px*root.u;y:(parent.height - self.height)/2;
+                                width:18px*root.u;height:self.width;
+                                source:root.arabic?@image-url("../assets/icons/material/chevron_left.svg"):@image-url("../assets/icons/material/chevron_right.svg");
+                                colorize:root.palette-muted;image-fit:contain;}
+                            SText {x:root.arabic?34px*root.u:12px*root.u;y:0px;width:parent.width - 48px*root.u;height:40px*root.u;
+                                value:root.prayer-name(index);color:Skin.foreground;font-size:16px*root.u;
+                                vertical-alignment:center;horizontal-alignment:root.arabic?right:left;}
+                            SText {x:root.arabic?34px*root.u:12px*root.u;y:38px*root.u;width:parent.width - 48px*root.u;height:38px*root.u;
+                                value:root.voice-names[choice]+" · "+root.prayer-volumes[index]+"%";color:Skin.muted;font-size:12px*root.u;
+                                vertical-alignment:center;horizontal-alignment:root.arabic?right:left;}
+                            accessible-role:button;accessible-label:(root.arabic?"إعداد تنبيه ":"Configure alert for ")+root.prayer-name(index);
+                            accessible-action-default=>{root.stop-audio();root.sound-prayer-index=index;root.audio-volume=root.prayer-volumes[index];root.page(7);}
+                            forward-focus:voice-focus;
+                            voice-touch := TouchArea {clicked=>{voice-focus.focus();root.stop-audio();root.sound-prayer-index=index;root.audio-volume=root.prayer-volumes[index];root.page(7);}}
+                            voice-focus := FocusScope {width:0px;height:0px;key-pressed(e)=>{
+                                if e.text == Key.Return || e.text == Key.Space {root.stop-audio();root.sound-prayer-index=index;root.audio-volume=root.prayer-volumes[index];root.page(7);return accept;}
+                                return reject;}}
+                        }
+                        SToggle {x:root.arabic?0px:parent.width - 68px*root.u;width:68px*root.u;height:parent.height;
+                            unit:root.u;arabic:root.arabic;light:true;accent:root.palette-accent;
+                            text:"";label:root.prayer-name(index);checked:root.alerts[index];
+                            toggled(value)=>{root.set-prayer-enabled(index,value);}}
+                    }
+                }
+
+            }
+            if root.settings-open && root.settings-page == 9 && !root.alert-status-open: VerticalLayout {
+                spacing:13px*root.u;
+                SCard {unit:root.u;
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:false;
+                        text:root.arabic?"افتراضي الجهاز":"System default";selected:root.audio-output-id=="";
+                        clicked=>{root.stop-audio();root.set-output("");}}
+                    for output in root.audio-outputs:SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        arrow:false;text:output.name;selected:root.audio-output-id==output.id;
+                        clicked=>{root.stop-audio();root.set-output(output.id);}}
+                }
+                SText {height:70px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;
+                    value:root.outputs-error!=""?(root.arabic?"تعذر قراءة مخارج الصوت.":"Audio outputs could not be loaded."):root.outputs-busy?(root.arabic?"جارٍ قراءة المخارج…":"Loading outputs…"):(root.arabic?"اختر الجهاز الذي تسمع منه تنبيهات صلاتي.":"Choose where Salati plays its alerts.");}
+            }
+            if root.settings-open && root.settings-page == 7 && !root.alert-status-open: VerticalLayout {
+                spacing:13px*root.u;
+                SText {
+                    height:36px*root.u;
+                    value:root.prayer-name(root.sound-prayer-index);
+                    font-size:18px*root.u;
+                    color:root.palette-foreground;
+                    horizontal-alignment:center;
+                    vertical-alignment:center;
+                }
+                SCard { unit:root.u;
+                    Rectangle {
+                        height:110px*root.u;
+                        SText { x:18px*root.u; y:0px; width:parent.width - 36px*root.u; height:48px*root.u;
+                            value:(root.arabic?"مستوى الصوت · ":"Volume · ")+root.audio-volume+"%"+(root.muted?(root.arabic?" · مكتوم":" · muted"):"");
+                            color:Skin.foreground; vertical-alignment:center; horizontal-alignment:root.arabic?right:left;
+                        }
+                        SSlider {x:18px*root.u;y:56px*root.u;width:parent.width - 36px*root.u;unit:root.u;
+                            accent:root.palette-accent;value<=>root.audio-volume;
+                            label:root.arabic?"مستوى الصوت":"Volume";
+                            editing(active)=>{root.volume-editing=active;}
+                            changing(v)=>{root.preview-volume(v);}
+                            released(v)=>{root.set-prayer-volume(root.sound-prayer-index,v);}
+                        }
+                    }
+                }
+                SCard {
+                    unit:root.u;
+                    for voice[index] in root.voice-names:SRow {
+                        unit:root.u;
+                        arabic:root.arabic;
+                        light:true;
+                        ink:Skin.foreground;
+                        muted:Skin.muted;
+                        arrow:false;
+                        text:voice;
+                        selected:root.sound-choices[root.sound-prayer-index]==index;
+                        clicked=> {
+                            root.stop-audio();
+                            root.set-sound(root.sound-prayer-index,index);
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing:8px*root.u;
+                    SButton {
+                        unit:root.u;
+                        primary:true;
+                        text:root.arabic?"تجربة التنبيه":"Preview alert";
+                        clicked=> {
+                            root.test-prayer-alert(root.sound-prayer-index);
+                        }
+                    }
+                    SButton {
+                        unit:root.u;
+                        text:root.arabic?"إيقاف":"Stop";
+                        clicked=> {
+                            root.stop-audio();
+                        }
+                    }
+                }
+                if root.audio-error!="":SText {
+                    height:52px*root.u;value:root.audio-error;wrap:word-wrap;
+                    color:root.palette-muted;vertical-alignment:center;
+                }
+            }
+            if root.settings-open && root.settings-page == 6 && !root.alert-status-open:VerticalLayout {
+                spacing:13px*root.u;
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"التشغيل":"Behaviour";}
+                SCard {unit:root.u;
+                    SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                        show-icon:true;icon:@image-url("../assets/icons/material/remove.svg");
+                        text:root.arabic?"التصغير إلى منطقة الإشعارات":"Minimize to the system tray";checked:root.minimize-to-tray;toggled(v)=>{root.set-minimize-to-tray(v);}}
+                    SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                        show-icon:true;icon:@image-url("../assets/icons/material/play_arrow.svg");
+                        text:root.arabic?"التشغيل تلقائياً مع Windows":"Start automatically with Windows";checked:root.startup-state==8;
+                        enabled:!root.startup-busy && (root.startup-state==8 || root.startup-state==9);
+                        toggled(v)=>{root.startup-action(true);}}
+                }
+                // No standing caption; only a problem is explained.
+                if root.startup-error!="":
+                SText {height:44px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;font-size:12px*root.u;horizontal-alignment:root.arabic?right:left;
+                    value:root.arabic?"تعذر تغيير التشغيل مع Windows.":"Could not change start with Windows.";}
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"التحديثات":"Updates";}
+                SCard {unit:root.u;
+                    SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                        show-icon:true;icon:@image-url("../assets/icons/material/sync.svg");
+                        text:root.arabic?"فحص التحديثات تلقائياً":"Check for updates automatically";checked:root.auto-update-check;toggled(v)=>{root.set-auto-update-check(v);}}
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:false;
+                        show-icon:true;icon:@image-url("../assets/icons/material/info.svg");
+                        text:root.arabic?"الإصدار":"Version";value:root.app-version;value-width:150px*root.u;clicked=>{}}
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:root.update-state!=1;
+                        show-icon:true;icon:@image-url("../assets/icons/material/sync.svg");
+                        text:root.arabic?"البحث عن تحديث":"Check for updates";value-width:150px*root.u;
+                        value:root.arabic?["","جارٍ البحث…","لديك أحدث إصدار","يتوفر "+root.latest-version,"لا يوجد إصدار عام بعد","تعذر البحث","حاول بعد دقيقة",root.latest-version!=""?"يتوفر "+root.latest-version:"يتوفر تحديث","جارٍ التحديث…","أُلغي التحديث","تعذر التحديث"][root.update-state]
+                            :["","Checking…","Up to date","Available: "+root.latest-version,"No public release yet","Could not check","Try again in a minute",root.latest-version!=""?"Available: "+root.latest-version:"Update available","Updating…","Update canceled","Update failed"][root.update-state];
+                        clicked=>{if root.update-state!=1 && root.update-state!=8 {root.check-updates();}}}
+                    if root.update-state==7 || root.update-state==10:SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        show-icon:true;icon:@image-url("../assets/icons/material/sync.svg");
+                        text:root.arabic?"تحديث الآن":"Update now";clicked=>{root.install-update();}}
+                    // Release notes of the offered version (GitHub manifest).
+                    if (root.update-state==7 || root.update-state==10) && (root.arabic?root.update-notes-ar:root.update-notes-en)!="":VerticalLayout {
+                        padding-left:18px*root.u;padding-right:18px*root.u;padding-top:2px*root.u;padding-bottom:12px*root.u;
+                        SText {value:root.arabic?root.update-notes-ar:root.update-notes-en;wrap:word-wrap;font-size:12px*root.u;
+                            color:Skin.muted;horizontal-alignment:root.arabic?right:left;}
+                    }
+                }
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"الدعم":"Support";}
+                SCard {unit:root.u;
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:root.support-state!=1;
+                        show-icon:true;icon:@image-url("../assets/icons/material/settings.svg");
+                        text:root.arabic?"إنشاء تقرير مشكلة":"Create problem report";value-width:120px*root.u;
+                        value:root.arabic?["","جارٍ الحفظ…","تم الحفظ","تعذر الحفظ"][root.support-state]:["","Saving…","Saved","Could not save"][root.support-state];
+                        clicked=>{if root.support-state!=1 {root.export-support();}}}
+                    if root.support-state==2:SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        show-icon:true;icon:@image-url("../assets/icons/material/visibility.svg");
+                        text:root.arabic?"إظهار التقرير":"Show report";clicked=>{root.open-support-folder();}}
+                }
+                SText {height:44px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;font-size:12px*root.u;horizontal-alignment:root.arabic?right:left;
+                    value:root.arabic?"التقرير يبقى على جهازك ولا يحوي أسماء أجهزة أو مسارات شخصية.":"The report stays on your device, without device names or personal paths.";}
+            }
+            if root.settings-open && root.settings-page == 8 && !root.alert-status-open:VerticalLayout {
+                spacing:13px*root.u;
+                Image {height:84px*root.u;source:@image-url("../assets/brand/logo.png");image-fit:contain;}
+                SText {height:40px*root.u;value:root.arabic?"صلاتي":"Salati";
+                    font-family:root.heading-font;font-size:24px*root.u;color:root.palette-foreground;
+                    horizontal-alignment:center;vertical-alignment:center;}
+                SText {height:26px*root.u;value:root.arabic?"مواقيت الصلاة في الكويت":"Prayer times in Kuwait";
+                    color:root.palette-muted;font-size:13px*root.u;horizontal-alignment:center;vertical-alignment:center;}
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"تواصل معنا":"Get in touch";}
+                // Platform logos (Simple Icons, CC0) tinted like every icon.
+                SCard {unit:root.u;
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        show-icon:true;icon:@image-url("../assets/icons/brands/discord.svg");
+                        text:root.arabic?"ديسكورد":"Discord";value:root.arabic?"الدعم الفني":"Support";clicked=>{root.open-support(0);}}
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        show-icon:true;icon:@image-url("../assets/icons/brands/x.svg");
+                        text:root.arabic?"منصة إكس":"X";value:"@salatikw";clicked=>{root.open-support(1);}}
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                        show-icon:true;icon:@image-url("../assets/icons/material/mail.svg");
+                        text:root.arabic?"البريد":"Email";value-width:190px*root.u;
+                        value:root.email-copied?(root.arabic?"تم نسخ البريد":"Email copied"):"support@salatikw.com";
+                        clicked=>{root.open-support(2);}}
+                }
+                SCard {unit:root.u;
+                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:false;
+                        show-icon:true;icon:@image-url("../assets/icons/material/info.svg");
+                        text:root.arabic?"الإصدار":"Version";value:root.app-version;value-width:150px*root.u;clicked=>{}}
+                }
+                SText {height:28px*root.u;value:root.arabic?"برمجة: "+root.developer-ar:"Developed by "+root.developer-en;
+                    color:root.palette-muted;font-size:12px*root.u;horizontal-alignment:center;vertical-alignment:center;}
+            }
+            if root.settings-open && root.alert-status-open: VerticalLayout {
+                spacing:13px*root.u;
+                SText {
+                    height:100px*root.u;
+                    value:root.status;
+                    wrap:word-wrap;
+                    color:root.palette-foreground;
+                    vertical-alignment:center;
+                }
+                SCard {
+                    unit:root.u;
+                    Rectangle {
+                        height:150px*root.u;
+                        VerticalLayout {
+                            padding:14px*root.u;
+                            spacing:8px*root.u;
+                            SText {
+                                height:32px*root.u;
+                                value:root.arabic?"صلاتي يعمل في الخلفية":"Salati is running";
+                                color:Skin.foreground;
+                                vertical-alignment:center;
+                            }
+                            SText {
+                                height:32px*root.u;
+                                value:root.settings-writable?(root.arabic?"حفظ الإعدادات متاح":"Settings storage ready"):(root.arabic?"تعذر حفظ الإعدادات":"Settings storage unavailable");
+                                color:Skin.muted;
+                                vertical-alignment:center;
+                            }
+                            SText {
+                                height:32px*root.u;
+                                value:root.ledger-healthy?(root.arabic?"سجل التنبيهات سليم":"Alert ledger ready"):(root.arabic?"سجل التنبيهات غير متاح":"Alert ledger unavailable");
+                                color:Skin.muted;
+                                vertical-alignment:center;
+                            }
+                        }
+                    }
+                }
+                SButton {
+                    unit:root.u;
+                    text:root.arabic?"إيقاف الصوت":"Stop sound";
+                    clicked=> {
+                        root.stop-audio();
+                    }
+                }
+                SButton {
+                    unit:root.u;
+                    text:root.muted?(root.arabic?"إلغاء الكتم":"Unmute"):(root.arabic?"كتم":"Mute");
+                    clicked=> {
+                        root.toggle-mute();
+                    }
+                }
+                if root.simulation:SButton {
+                    unit:root.u;
+                    text:root.arabic?"إنهاء المحاكاة":"End simulation";
+                    clicked=> {
+                        root.preference-action(6);
+                    }
+                }
+                SText {
+                    height:74px*root.u;
+                    value:root.arabic?"تنبيهات الصلاة تعمل من صلاتي حتى عند التصغير إلى الخلفية.":"Salati keeps prayer alerts running when minimized to the tray.";
+                    wrap:word-wrap;
+                    color:root.palette-muted;
+                    vertical-alignment:center;
+                }
+            }
+        }
+    }
+    // Mandatory update gate: Salati stops
+    // working - no prayer alerts or adhan - until the update is installed.
+    if root.update-required: Rectangle {
+        y: root.content-top;
+        height: parent.height - root.content-top;
+        background: root.palette-background;
+        TouchArea {}
+        VerticalLayout {
+            alignment: center;
+            padding-left: 28px*root.u;
+            padding-right: 28px*root.u;
+            spacing: 14px*root.u;
+            Rectangle {
+                height: 72px*root.u;
+                Rectangle {
+                    width: 72px*root.u;
+                    height: self.width;
+                    border-radius: self.width/2;
+                    background: root.palette-accent.with-alpha(0.14);
+                    border-width: 1px*root.u;
+                    border-color: root.palette-accent.with-alpha(0.32);
+                    Image {
+                        width: 34px*root.u;
+                        height: self.width;
+                        source: @image-url("../assets/icons/material/sync.svg");
+                        colorize: root.palette-accent;
+                        accessible-role: none;
+                    }
+                }
+            }
+            SText {
+                height: 40px*root.u;
+                value: root.arabic ? "تحديث ضروري" : "Update required";
+                font-family: root.heading-font;
+                font-size: 24px*root.u;
+                color: root.palette-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            SText {
+                height: 66px*root.u;
+                value: root.arabic ? "يتوفر إصدار جديد من صلاتي يلزم تثبيته. صلاتي متوقف، ولن يعمل الأذان والتنبيهات حتى تحدّث." : "A new version of Salati must be installed. Salati is paused: no adhan or prayer alerts until you update.";
+                wrap: word-wrap;
+                font-size: 14px*root.u;
+                color: root.palette-muted;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            SButton {
+                unit: root.u;
+                primary: true;
+                accent: root.palette-accent;
+                enabled: root.update-state != 8 && root.update-state != 1;
+                text: root.update-state == 8 ? (root.arabic ? "جارٍ التحديث…" : "Updating…") : root.update-state == 1 ? (root.arabic ? "جارٍ البحث…" : "Checking…") : (root.arabic ? "تحديث الآن" : "Update now");
+                clicked => {
+                    root.install-update();
+                }
+            }
+            SButton {
+                unit: root.u;
+                flat: true;
+                accent: root.palette-accent;
+                text: root.arabic ? "إغلاق صلاتي" : "Exit Salati";
+                clicked => {
+                    root.quit-app();
+                }
+            }
+            if root.update-state == 5 || root.update-state == 10: SText {
+                height: 36px*root.u;
+                value: root.update-state == 5 ? (root.arabic ? "تعذر الاتصال. تأكد من الإنترنت ثم حاول مرة أخرى." : "Could not connect. Check your internet and try again.") : (root.arabic ? "تعذر التحديث. تأكد من الاتصال ثم حاول مرة أخرى." : "The update failed. Check your connection and try again.");
+                wrap: word-wrap;
+                font-size: 12px*root.u;
+                color: root.palette-accent;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

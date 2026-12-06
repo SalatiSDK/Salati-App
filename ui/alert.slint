@@ -1,0 +1,35 @@
+import {Typography,SText} from "controls.slint";
+import {Ambience} from "ambience.slint";
+export component AppAlertWindow inherits Window {
+    in property <bool> arabic:true;
+    in property <bool> preview:true;
+    in property <float> reveal:1;
+    in property <int> motif:0;
+    in-out property <bool> motion-active:false;
+    in property <string> message;
+    in property <color> palette-background:#142b3b;
+    in property <color> palette-foreground:#f1f4f8;
+    in property <color> palette-muted:#c2d3dc;
+    in property <color> palette-accent:#a8c5e5;
+    title:"Salati · Alert";width:360px;height:110px;no-frame:true;always-on-top:true;
+    background:@linear-gradient(90deg,root.palette-background,root.palette-background.brighter(8%));
+    default-font-family:root.arabic?Typography.ui-ar:Typography.latin;
+    private property <float> u:min(root.width/360px,root.height/110px);
+    callback dismiss();callback open-main();callback stop-audio();
+    Rectangle {
+        x:parent.width*(1-root.reveal);width:parent.width;height:parent.height;clip:true;
+        Ambience {width:parent.width;height:parent.height;unit:root.u;ink:root.palette-accent;motif:root.motif;running:root.motion-active;}
+        Rectangle {x:parent.width - 3px*root.u;width:3px*root.u;height:parent.height;background:root.palette-accent;}
+        Image {x:root.arabic?parent.width - 64px*root.u:19px*root.u;y:34px*root.u;width:38px*root.u;height:self.width;
+            source:root.motif==1?@image-url("../assets/icons/material/cloud.svg"):root.motif==2?@image-url("../assets/icons/salati/sunset.svg"):@image-url("../assets/icons/material/star.svg");colorize:root.palette-accent;}
+        Rectangle {x:root.arabic?14px*root.u:72px*root.u;y:9px*root.u;width:parent.width - 89px*root.u;height:parent.height - 18px*root.u;
+            SText {x:0px;y:0px;width:parent.width;height:34px*root.u;value:root.arabic?"صلاتي":"Salati";font-family:root.arabic?Typography.title-ar:Typography.latin;
+                font-size:17px*root.u;color:root.palette-accent;horizontal-alignment:root.arabic?right:left;vertical-alignment:center;}
+            SText {y:root.preview?31px*root.u:37px*root.u;width:parent.width;height:42px*root.u;
+                value:root.message==""?(root.arabic?"تجربة التنبيه":"Alert preview"):root.message;
+                font-size:17px*root.u;color:root.palette-foreground;horizontal-alignment:root.arabic?right:left;vertical-alignment:center;overflow:elide;}
+            if root.preview:SText {y:72px*root.u;width:parent.width;height:24px*root.u;font-size:10px*root.u;
+                value:root.arabic?"تجربة · ليس موعد صلاة":"Preview · not a prayer time";color:root.palette-muted;horizontal-alignment:root.arabic?right:left;vertical-alignment:center;}
+        }
+    }
+}

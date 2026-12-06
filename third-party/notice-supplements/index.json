@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "packages": [
+        "accesskit@0.24.1"
+      ],
+      "commit": "a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969",
+      "file": "accesskit-a55d3e1a.txt",
+      "sha256": "c555d19764d94deced51eaefe848522f64a9191930bb67c418f884a19eb370fc",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE.chromium",
+          "sha256": "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "accesskit_consumer@0.38.0",
+        "accesskit_windows@0.34.0",
+        "accesskit_winit@0.33.2"
+      ],
+      "commit": "c88605b96d04431f9c3c792464a0f2f253480e94",
+      "file": "accesskit-c88605b9.txt",
+      "sha256": "9a82a9faf4575c4f6e282418b770b41cae3b3e27f7a1995c7ab851793add5eea",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE.chromium",
+          "sha256": "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "clipboard-win@5.4.3"
+      ],
+      "commit": "ed27008ae5d1f10cfbb266de039f0fb35fd05a56",
+      "file": "clipboard-win-ed27008a.txt",
+      "sha256": "8b48b55f39eccfb9c154cbef9b9f39053a7e20ba656048454a6c191b9f0644d8",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/ed27008ae5d1f10cfbb266de039f0fb35fd05a56/LICENSE",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "lyon_algorithms@1.0.22",
+        "lyon_geom@1.0.20"
+      ],
+      "commit": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "file": "lyon-db98d26a.txt",
+      "sha256": "0d4a502de7aa37c6bd19327f1cc639f76c4df68492a9bfec2cbaa9afc46bded6",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "lyon_extra@1.1.0",
+        "lyon_path@1.0.19"
+      ],
+      "commit": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "file": "lyon-56219c95.txt",
+      "sha256": "578dc409a5bc29baf8ad085b9aaf248d9f7d46a90c31307a48434704f9a0a301",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "rspolib@0.1.2"
+      ],
+      "commit": "8170d99ebad29d894712ccb3dc6d0be2198d3055",
+      "file": "rspolib-8170d99e.txt",
+      "sha256": "15ec1b39fa21ed6a1bbe2756af95d3d406c7cf6730cb4adc10ed75af29f369eb",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/mondeja/rspolib/8170d99ebad29d894712ccb3dc6d0be2198d3055/LICENSE",
+          "sha256": "4fe9b5fce8fd028261959d039d19ef66182be088ab48ffa97dbeaef7b35e39c3"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "taffy@0.10.1"
+      ],
+      "commit": "639f0acdd20f914f847abffbeaa903d66cae4882",
+      "file": "taffy-639f0acd.txt",
+      "sha256": "61dc28c13590d128e3c9f1d2e536fcbf0a701ca1b951b33b5d099d87ef6a8522",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/DioxusLabs/taffy/639f0acdd20f914f847abffbeaa903d66cae4882/LICENSE.md",
+          "sha256": "a7083ef3dd41a65eeb2162c2c091b0082e2724fb4c6ed029b363c7840d244ecd"
+        }
+      ]
+    }
+  ]
+}

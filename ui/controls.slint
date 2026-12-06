@@ -1,0 +1,658 @@
+export {
+    Typography
+}
+from "@typography";
+import {
+    Typography
+}
+from "@typography";
+export global Skin {
+    in-out property <bool> pointer-active:false;
+    in-out property <bool> keyboard-mode:false;
+    in-out property <color> foreground: #f1f4f8;
+    in-out property <color> muted: #c2d3dc;
+    in-out property <color> accent: #a8c5e5;
+    in-out property <color> panel: #203c50;
+    in-out property <color> selection: #355166;
+}
+// Arabic ink can extend beyond glyph advance widths. Non-breaking padding
+// protects both RTL overhang and Latin suffixes within Text's clipping bounds.
+export component SText inherits Text {
+    in property <string> value;
+    text: " "+root.value+" ";
+}
+export component SButton inherits Rectangle {
+    in property <string> text;
+    in property <string> label: root.text;
+    in property <float> unit: 1;
+    in property <bool> enabled: true;
+    in property <bool> primary: false;
+    in property <bool> flat: false;
+    in property <bool> light: false;
+    in property <color> accent: Skin.accent;
+    in property <color> ink: Skin.foreground;
+    in property <image> icon;
+    in property <bool> show-icon: false;
+    callback clicked();
+    height: 40px*root.unit;
+    min-width: 32px*root.unit;
+    vertical-stretch: 0;
+    border-radius: 9px*root.unit;
+    opacity: root.enabled ? 1 : 0.4;
+    background: root.primary ? root.accent : root.light ? (touch.pressed || (touch.has-hover && Skin.pointer-active) || (focus.has-focus && Skin.keyboard-mode) ? Skin.selection : Skin.panel) : touch.pressed ? #ffffff20 : (touch.has-hover && Skin.pointer-active) || (focus.has-focus && Skin.keyboard-mode) ? #ffffff12 : root.flat ? transparent : #ffffff0c;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+    forward-focus: focus;
+    if !root.show-icon: SText {
+        x: 8px*root.unit;
+        y: 0px;
+        width: parent.width - 16px*root.unit;
+        height: parent.height;
+        value: root.text;
+        color: root.primary ? #172936 : root.ink;
+        font-size: 13px*root.unit;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.show-icon: HorizontalLayout {
+        alignment: center;
+        spacing: 4px*root.unit;
+        Image {
+            y: (parent.height - self.height)/2;
+            width: 17px*root.unit;
+            height: self.width;
+            source: root.icon;
+            colorize: root.primary ? #172936 : root.ink;
+            image-fit: contain;
+            accessible-role: none;
+        }
+        SText {
+            value: root.text;
+            color: root.primary ? #172936 : root.ink;
+            font-size: 13px*root.unit;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+    focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == Key.Space {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+export component SIconButton inherits Rectangle {
+    in property <image> source;
+    in property <string> label;
+    in property <float> unit: 1;
+    in property <color> ink: Skin.foreground;
+    in property <bool> enabled: true;
+    callback clicked();
+    width: 38px*root.unit;
+    height: 38px*root.unit;
+    border-radius: 9px*root.unit;
+    opacity: root.enabled ? 1 : 0.35;
+    background: touch.pressed ? #ffffff22 : (touch.has-hover && Skin.pointer-active) || (focus.has-focus && Skin.keyboard-mode) ? #ffffff12 : transparent;
+    Image {
+        x: (parent.width - self.width)/2;
+        y: (parent.height - self.height)/2;
+        width: 20px*root.unit;
+        height: self.width;
+        source: root.source;
+        colorize: root.ink;
+        image-fit: contain;
+    }
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+    forward-focus: focus;
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+    focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == Key.Space {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+export component SCard inherits Rectangle {
+    in property <float> unit: 1;
+    border-radius: 12px*root.unit;
+    clip: true;
+    background: Skin.panel;
+    height: content.preferred-height;
+    vertical-stretch: 0;
+    content := VerticalLayout {
+        width: parent.width;
+        spacing: 0px;
+        padding: 0px;
+        @children
+    }
+}
+export component SChoice inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected;
+    in property <float> unit: 1;
+    in property <color> ink: Skin.foreground;
+    callback chosen(int);
+    height: 34px*root.unit;
+    HorizontalLayout {
+        padding: 2px*root.unit;
+        spacing: 2px*root.unit;
+        for title[index] in root.options: Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 6px*root.unit;
+            background: root.selected == index ? Skin.selection : touch.pressed || (focus.has-focus && Skin.keyboard-mode) ? #ffffff0b : transparent;
+            accessible-role: button;
+            accessible-label: title;
+            accessible-description: root.selected == index ? "selected" : "";
+            accessible-action-default => {
+                root.chosen(index);
+            }
+            forward-focus: focus;
+            SText {
+                width: parent.width;
+                height: parent.height;
+                value: title;
+                color: root.selected == index ? Skin.foreground : Skin.muted;
+                font-family: Typography.latin;
+                font-size: 12px*root.unit;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            touch := TouchArea {
+                clicked => {
+                    focus.focus();
+                    root.chosen(index);
+                }
+            }
+            focus := FocusScope {
+                width: 0px;
+                height: 0px;
+                key-pressed(e) => {
+                    if e.text == Key.Return || e.text == Key.Space {
+                        root.chosen(index);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+        }
+    }
+}
+export component SQuickRow inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <[string]> options;
+    in property <int> selected;
+    in property <bool> arabic: true;
+    in property <float> unit: 1;
+    in property <color> accent: #394556;
+    callback chosen(int);
+    height: 58px*root.unit;
+    vertical-stretch: 0;
+    Image {
+        x: root.arabic ? parent.width - 37px*root.unit : 14px*root.unit;
+        y: 19px*root.unit;
+        width: 20px*root.unit;
+        height: self.width;
+        source: root.icon;
+        colorize: Skin.muted;
+    }
+    SText {
+        x: root.arabic ? 143px*root.unit : 44px*root.unit;
+        width: parent.width - 190px*root.unit;
+        height: parent.height;
+        value: root.text;
+        font-size: 14px*root.unit;
+        color: Skin.foreground;
+        vertical-alignment: center;
+        horizontal-alignment: root.arabic ? right : left;
+    }
+    SChoice {
+        x: root.arabic ? 12px*root.unit : parent.width - 134px*root.unit;
+        y: 12px*root.unit;
+        width: 122px*root.unit;
+        unit: root.unit;
+        ink: root.accent;
+        options: root.options;
+        selected: root.selected;
+        chosen(i) => {
+            root.chosen(i);
+        }
+    }
+    Rectangle {
+        x: 14px*root.unit;
+        y: parent.height - 1px;
+        width: parent.width - 28px*root.unit;
+        height: 1px;
+        background: #ffffff0a;
+    }
+}
+export component SRow inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    in property <length> value-width: 92px*root.unit;
+    private property <length> trailing-space: 34px*root.unit + (root.value != "" ? root.value-width : 0px);
+    in property <image> icon;
+    in property <bool> show-icon: false;
+    in property <bool> arabic: true;
+    in property <bool> selected: false;
+    in property <bool> arrow: true;
+    in property <float> unit: 1;
+    in property <color> ink: Skin.foreground;
+    in property <color> muted: Skin.muted;
+    in property <bool> light: false;
+    callback clicked();
+    height: 56px*root.unit;
+    vertical-stretch: 0;
+    border-radius: 9px*root.unit;
+    clip: true;
+    background: touch.pressed ? #ffffff12 : (touch.has-hover && Skin.pointer-active) || (focus.has-focus && Skin.keyboard-mode) ? #ffffff08 : transparent;
+    if root.show-icon: Image {
+        x: root.arabic ? parent.width - 37px*root.unit : 14px*root.unit;
+        y: 18px*root.unit;
+        width: 20px*root.unit;
+        height: self.width;
+        source: root.icon;
+        colorize: root.muted;
+    }
+    SText {
+        x: root.arabic ? root.trailing-space : (root.show-icon ? 44px : 14px)*root.unit;
+        width: parent.width - (root.show-icon ? 44px : 14px)*root.unit - root.trailing-space;
+        height: parent.height;
+        value: root.text;
+        color: root.ink;
+        font-size: 14px*root.unit;
+        horizontal-alignment: root.arabic ? right : left;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.value!="": SText {
+        x: root.arabic ? 34px*root.unit : parent.width - root.trailing-space;
+        width: root.value-width;
+        height: parent.height;
+        value: root.value;
+        color: root.muted;
+        font-size: 11px*root.unit;
+        horizontal-alignment: root.arabic ? left : right;
+        vertical-alignment: center;
+        overflow: clip;
+    }
+    if root.arrow || root.selected: Image {
+        x: root.arabic ? 8px*root.unit : parent.width - 26px*root.unit;
+        y: 19px*root.unit;
+        width: 18px*root.unit;
+        height: self.width;
+        source: root.selected ? @image-url("../assets/icons/material/check.svg") : root.arabic ? @image-url("../assets/icons/material/chevron_left.svg") : @image-url("../assets/icons/material/chevron_right.svg");
+        colorize: root.muted;
+    }
+    Rectangle {
+        x: 14px*root.unit;
+        y: parent.height - 1px;
+        width: parent.width - 28px*root.unit;
+        height: 1px;
+        background: root.light ? #ffffff0a : #ffffff12;
+    }
+    accessible-role: button;
+    accessible-label: root.text+" "+root.value;
+    accessible-action-default => {
+        root.clicked();
+    }
+    forward-focus: focus;
+    touch := TouchArea {
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+    focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Return || e.text == Key.Space {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+export component SToggle inherits Rectangle {
+    in property <string> text;
+    in property <string> label: root.text;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    in property <bool> arabic: true;
+    in property <float> unit: 1;
+    in property <color> ink: Skin.foreground;
+    in property <color> accent: Skin.accent;
+    in property <bool> light: false;
+    in property <image> icon;
+    in property <bool> show-icon: false;
+    callback toggled(bool);
+    height: 56px*root.unit;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : 0.4;
+    background: transparent;
+    if root.show-icon: Image {
+        x: root.arabic ? parent.width - 37px*root.unit : 14px*root.unit;
+        y: (parent.height - self.height)/2;
+        width: 20px*root.unit;
+        height: self.width;
+        source: root.icon;
+        colorize: Skin.muted;
+    }
+    SText {
+        x: root.arabic ? 70px*root.unit : (root.show-icon ? 44px : 14px)*root.unit;
+        width: parent.width - (root.show-icon ? 114px : 84px)*root.unit;
+        height: parent.height;
+        value: root.text;
+        color: root.ink;
+        font-size: 14px*root.unit;
+        vertical-alignment: center;
+        horizontal-alignment: root.arabic ? right : left;
+    }
+    pill := Rectangle {
+        x: root.arabic ? 14px*root.unit : parent.width - 58px*root.unit;
+        y: (parent.height - self.height)/2;
+        width: 42px*root.unit;
+        height: 24px*root.unit;
+        border-radius: 12px*root.unit;
+        background: root.checked ? root.accent : root.light ? #ffffff20 : #ffffff25;
+        Rectangle {
+            x: (root.checked ? 21px : 3px)*root.unit;
+            y: 3px*root.unit;
+            width: 18px*root.unit;
+            height: self.width;
+            border-radius: self.width/2;
+            background: root.checked ? Skin.panel : Skin.muted;
+        }
+    }
+    Rectangle {
+        x: 14px*root.unit;
+        y: parent.height - 1px;
+        width: parent.width - 28px*root.unit;
+        height: 1px;
+        background: root.light ? #ffffff0a : #ffffff12;
+    }
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.toggled(!root.checked);
+        }
+    }
+    forward-focus: focus;
+    TouchArea {
+        x: pill.x; y: pill.y; width: pill.width; height: pill.height;
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            root.toggled(!root.checked);
+        }
+    }
+    focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if e.text == Key.Return || e.text == Key.Space {
+                root.toggled(!root.checked);
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+export component SStepper inherits Rectangle {
+    in property <int> value;
+    in property <int> minimum: 0;
+    in property <int> maximum: 50;
+    in property <string> label;
+    in property <float> unit: 1;
+    in property <bool> light: false;
+    in property <color> ink: Skin.foreground;
+    callback edited(int);
+    callback submitted(string);
+    pure callback valid-input(string) -> bool;
+    private property <string> last-valid: root.value;
+    changed value => {
+        if !editor.has-focus {
+            editor.text=root.value;
+            root.last-valid=editor.text;
+        }
+    }
+    function commit() {
+        if editor.text!="" && root.valid-input(editor.text) {
+            root.submitted(editor.text);
+        } else {
+            editor.text=root.value;
+        }
+        root.last-valid=editor.text;
+    }
+    width: 132px*root.unit;
+    height: 38px*root.unit;
+    vertical-stretch: 0;
+    HorizontalLayout {
+        spacing: 3px*root.unit;
+        SButton {
+            unit: root.unit;
+            width: 36px*root.unit;
+            height: 36px*root.unit;
+            light: root.light;
+            ink: root.ink;
+            text: "−";
+            label: root.label+" −";
+            enabled: root.value>root.minimum;
+            clicked => {
+                root.edited(root.value - 1);
+            }
+        }
+        Rectangle {
+            border-radius: 7px*root.unit;
+            background: editor.has-focus ? Skin.selection : #ffffff0a;
+            clip: true;
+            editor := TextInput {
+                x: 2px*root.unit; width:parent.width - 4px*root.unit; height:parent.height;
+                text: root.value;
+                color: root.ink;
+                font-family: Typography.latin;
+                font-size: 16px*root.unit;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                single-line: true;
+                accessible-label: root.label;
+                selection-background-color: Skin.selection;
+                selection-foreground-color: Skin.foreground;
+                edited => {
+                    if root.valid-input(self.text) || self.text=="" {
+                        root.last-valid=self.text;
+                    } else {
+                        self.text=root.last-valid;
+                    }
+                }
+                accepted => { root.commit(); }
+                changed has-focus => { if !self.has-focus { root.commit(); } }
+            }
+        }
+        SButton {
+            unit: root.unit;
+            width: 36px*root.unit;
+            height: 36px*root.unit;
+            light: root.light;
+            ink: root.ink;
+            text: "+";
+            label: root.label+" +";
+            enabled: root.value<root.maximum;
+            clicked => {
+                root.edited(root.value+1);
+            }
+        }
+    }
+}
+export component SSlider inherits Rectangle {
+    in-out property <int> value: 70;
+    in property <string> label;
+    in property <color> accent: Skin.accent;
+    in property <float> unit: 1;
+    callback changing(int);
+    callback released(int);
+    callback editing(bool);
+    height: 36px * root.unit;
+    vertical-stretch: 0;
+    pure function position(x: length) -> int {
+        return round(clamp((x - 10px * root.unit) / max(1px,root.width - 20px * root.unit),0,1)*100);
+    }
+    function update(v: int) {
+        root.value=clamp(v,0,100);
+        root.changing(root.value);
+    }
+    Rectangle {
+        x: 10px * root.unit;
+        y: parent.height/2-2px*root.unit;
+        height: 4px * root.unit;
+        width: parent.width - 20px * root.unit;
+        border-radius: 2px * root.unit;
+        background: #ffffff20;
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            height: parent.height;
+            width: parent.width * root.value/100;
+            border-radius: parent.border-radius;
+            background: root.accent;
+        }
+    }
+    Rectangle {
+        x: 2px * root.unit + (parent.width - 20px*root.unit)*root.value/100;
+        y: (parent.height - self.height)/2;
+        width: 16px * root.unit;
+        height: self.width;
+        border-radius: self.width/2;
+        background: root.accent;
+        border-color: Skin.foreground;
+        border-width: 0px;
+    }
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.value;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-value-step: 5;
+    accessible-action-set-value(v) => {
+        if v.is-float() {
+            root.update(round(v.to-float()));
+            root.released(root.value);
+        }
+    }
+    accessible-action-increment => {
+        root.update(root.value+5);
+        root.released(root.value);
+    }
+    accessible-action-decrement => {
+        root.update(root.value - 5);
+        root.released(root.value);
+    }
+    forward-focus: focus;
+    touch := TouchArea {
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                focus.focus();
+                root.editing(true);
+                root.update(root.position(self.mouse-x));
+            }
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.up {
+                root.released(root.value);
+                root.editing(false);
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.update(root.position(self.mouse-x));
+            }
+        }
+    }
+    focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(event) => {
+            if event.text == Key.LeftArrow || event.text == Key.DownArrow {
+                root.editing(true);
+                root.update(root.value - 5);
+                return accept;
+            }
+            if event.text == Key.RightArrow || event.text == Key.UpArrow {
+                root.editing(true);
+                root.update(root.value+5);
+                return accept;
+            }
+            if event.text == Key.Home {
+                root.editing(true);
+                root.update(0);
+                return accept;
+            }
+            if event.text == Key.End {
+                root.editing(true);
+                root.update(100);
+                return accept;
+            }
+            return reject;
+        }
+        key-released(event) => {
+            if event.text == Key.LeftArrow || event.text == Key.RightArrow || event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.Home || event.text == Key.End {
+                root.released(root.value);
+                root.editing(false);
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+// Small caption above a settings card, as on the General settings page.
+export component SSection inherits SText {
+    in property <bool> arabic: true;
+    in property <float> unit: 1;
+    height: 24px*root.unit;
+    color: Skin.muted;
+    font-size: 12px*root.unit;
+    vertical-alignment: center;
+    horizontal-alignment: root.arabic ? right : left;
+}
