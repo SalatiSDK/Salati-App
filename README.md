@@ -4,13 +4,13 @@
 
 ## العربية
 
-صلاتي تطبيق خفيف لمواقيت الصلاة في الكويت على Windows 11. يعرض الصلاة القادمة والعد التنازلي للإقامة، ويشغّل الأذان، ويعمل بدون إنترنت لأن جدول المواقيت مضمّن في التطبيق.
+صلاتي تطبيق مواقيت صلاة بسيط ونظيف لكل مسلم، مجاني ومفتوح المصدر. يعرض الصلاة القادمة والعد التنازلي للإقامة، ويشغّل الأذان، بواجهة هادئة بالعربية والإنجليزية. أول إصدار متاح على Windows ويبدأ بالكويت، والمشروع مبني ليتوسع لمنصات أكثر ولدول الخليج وما بعدها.
 
 - التحميل والتعليمات: [salatikw.com](https://salatikw.com)
 - الإصدارات: [Releases](https://github.com/SalatiSDK/Salati-App/releases)
 - الدعم: support@salatikw.com
 
-### البناء
+### البناء (نسخة Windows)
 
 المتطلبات: Windows 11 x64، وRust (rustup، الإصدار المثبت في `rust-toolchain.toml`)، وVisual Studio C++ Build Tools مع Windows SDK.
 
@@ -23,13 +23,13 @@ cargo build --release --locked
 
 ## English
 
-Salati is a light prayer times app for Kuwait on Windows 11. It shows the next prayer and the countdown to the iqama, plays the adhan, and works offline because the timetable is built into the app.
+Salati is a clean, simple prayer times app for every Muslim, free and open source. It shows the next prayer and the countdown to the iqama and plays the adhan, with a calm interface in Arabic and English. The first release is available for Windows, starting with Kuwait, and the project is built to grow to more platforms and countries across the Gulf and beyond.
 
 - Download and help: [salatikw.com](https://salatikw.com)
 - Releases: [Releases](https://github.com/SalatiSDK/Salati-App/releases)
 - Support: support@salatikw.com
 
-### Build
+### Build (Windows version)
 
 Requirements: Windows 11 x64, Rust (rustup; the version pinned in `rust-toolchain.toml`), and Visual Studio C++ Build Tools with the Windows SDK.
 
