@@ -29,6 +29,12 @@ pub enum Action {
     Sound(usize, crate::services::sounds::SoundChoice),
     Volume(u8),
     PrayerVolume(usize, u8),
+    /// One sound for all prayers (true) or one for each prayer (false).
+    ShareSound(bool),
+    SharedSound(crate::services::sounds::SoundChoice),
+    SharedVolume(u8),
+    AlertPosition(crate::services::alert_placement::AlertPosition),
+    AlertScreen(crate::services::alert_placement::AlertScreen),
     AudioOutput(Option<String>),
     MinimizeToTray(bool),
     AutoUpdateCheck(bool),
@@ -60,6 +66,9 @@ impl Action {
                 | Self::Sound(..)
                 | Self::Volume(..)
                 | Self::PrayerVolume(..)
+                | Self::ShareSound(..)
+                | Self::SharedSound(..)
+                | Self::SharedVolume(..)
                 | Self::AudioOutput(..)
                 | Self::Simulate
                 | Self::EndSimulation
@@ -1094,6 +1103,17 @@ fn run(directory: PathBuf, receiver: Receiver<Command>, live: bool, publish: imp
                         updated.muted = false;
                         updated.mute_until = None;
                     }
+                    Action::ShareSound(shared) => updated.share_sound(shared),
+                    Action::SharedSound(sound) => updated.set_shared_sound(sound),
+                    Action::SharedVolume(volume) if volume <= 100 => {
+                        updated.set_shared_volume(volume);
+                        updated.muted = false;
+                        updated.mute_until = None;
+                    }
+                    Action::AlertPosition(position) => updated.alert_position = position,
+                    Action::AlertScreen(screen) if screen.is_valid() => {
+                        updated.alert_screen = screen
+                    }
                     Action::Volume(volume) if volume <= 100 => {
                         updated.audio_volume = volume;
                         // An explicit level change supersedes legacy/tray mute state.
@@ -2011,7 +2031,7 @@ mod volume_mute_compatibility_tests {
 #[cfg(test)]
 mod chaos_tests {
     use super::*;
-    use crate::services::sounds::SoundChoice;
+    use crate::services::{alert_placement::AlertPosition, sounds::SoundChoice};
 
     struct Lcg(u64);
     impl Lcg {
@@ -2028,7 +2048,7 @@ mod chaos_tests {
     }
 
     fn random_action(rng: &mut Lcg) -> Action {
-        match rng.below(24) {
+        match rng.below(29) {
             0 => Action::Language,
             1 => Action::Digits,
             2 => Action::HourCycle,
@@ -2053,6 +2073,15 @@ mod chaos_tests {
             20 => Action::RefreshCalendar,
             21 => Action::MinimizeToTray(rng.below(2) == 0),
             22 => Action::CompleteOnboarding,
+            23 => Action::ShareSound(rng.below(2) == 0),
+            24 => Action::SharedSound(SoundChoice::ALL[rng.below(6) as usize]),
+            25 => Action::SharedVolume(rng.below(120) as u8),
+            26 => Action::AlertPosition(AlertPosition::ALL[rng.below(8) as usize]),
+            27 => Action::AlertScreen(
+                ["main", "active", "test-screen", ""][rng.below(4) as usize]
+                    .to_string()
+                    .into(),
+            ),
             _ => Action::Browse(if rng.below(2) == 0 { -1 } else { 1 }),
         }
     }
@@ -2082,6 +2111,8 @@ mod chaos_tests {
         assert!((-2..=2).contains(&s.hijri_offset), "step {step}: hijri");
         assert!(s.audio_volume <= 100);
         assert!(s.prayer_volumes.is_none_or(|v| v.iter().all(|x| *x <= 100)));
+        assert!((0..5).all(|i| s.prayer_volume(i) <= 100));
+        assert!(s.alert_screen.is_valid(), "step {step}: alert screen");
         assert!(
             crate::awqaf::region(&s.location_id).is_some(),
             "step {step}: region"

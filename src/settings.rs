@@ -1,5 +1,9 @@
 use crate::{
     prayer_core::IqamaMinutes,
+    services::{
+        alert_placement::{AlertPosition, AlertScreen},
+        sounds::SoundChoice,
+    },
     storage::{self, StoreResult},
 };
 use serde::{Deserialize, Serialize};
@@ -40,7 +44,7 @@ pub struct Settings {
     #[serde(default)]
     pub reduce_motion: bool,
     #[serde(default)]
-    pub prayer_sounds: [crate::services::sounds::SoundChoice; 5],
+    pub prayer_sounds: [SoundChoice; 5],
     #[serde(default = "default_volume")]
     pub audio_volume: u8,
     /// None preserves the legacy global level until an individual level is edited.
@@ -65,6 +69,26 @@ pub struct Settings {
     /// None = unassigned (the default; nothing is registered).
     #[serde(default, skip_serializing_if = "no_hotkeys")]
     pub hotkeys: [Option<String>; 2],
+    /// One sound and level for the five prayers. None = never chosen: prayers that
+    /// already sound the same are shown as one, and nothing is rewritten on load.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared_sound: Option<SharedSound>,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub alert_position: AlertPosition,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub alert_screen: AlertScreen,
+}
+/// The shared adhan choice. It is kept while `enabled` is false, and the choices
+/// of each prayer are kept while it is true, so switching never loses either.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedSound {
+    pub enabled: bool,
+    pub sound: SoundChoice,
+    pub volume: u8,
+}
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }
 fn no_hotkeys(value: &[Option<String>; 2]) -> bool {
     value.iter().all(Option::is_none)
@@ -103,6 +127,9 @@ impl Default for Settings {
             theme: crate::theme::ThemeMode::default(),
             onboarding_complete: false,
             hotkeys: [None, None],
+            shared_sound: None,
+            alert_position: AlertPosition::default(),
+            alert_screen: AlertScreen::default(),
         }
     }
 }
@@ -119,6 +146,7 @@ impl Settings {
             || self
                 .prayer_volumes
                 .is_some_and(|levels| levels.iter().any(|v| *v > 100))
+            || self.shared_sound.is_some_and(|shared| shared.volume > 100)
         {
             return Err("Audio volume must be between 0 and 100".into());
         }
@@ -128,6 +156,9 @@ impl Settings {
             .is_some_and(|id| id.is_empty() || id.len() > 2048 || id.chars().any(char::is_control))
         {
             return Err("Invalid audio output identifier".into());
+        }
+        if !self.alert_screen.is_valid() {
+            return Err("Invalid alert screen identifier".into());
         }
         if let Some(until) = self.mute_until {
             jiff::Timestamp::from_second(until)?;
@@ -147,7 +178,75 @@ impl Settings {
         }
         Ok(())
     }
+    /// Whether the five prayers use one sound and level.
+    pub fn sound_is_shared(&self) -> bool {
+        self.shared_sound
+            .map_or_else(|| self.prayers_sound_alike(), |shared| shared.enabled)
+    }
+    fn prayers_sound_alike(&self) -> bool {
+        (1..5).all(|i| self.own_sound(i) == self.own_sound(0))
+    }
+    fn own_sound(&self, index: usize) -> (SoundChoice, u8) {
+        (self.prayer_sounds[index], self.own_volume(index))
+    }
+    /// The shared choice, or the most common one among the prayers before any
+    /// shared choice was made (the earliest prayer wins a tie).
+    fn shared_or_common(&self) -> SharedSound {
+        self.shared_sound.unwrap_or_else(|| {
+            let uses = |i: &usize| {
+                (0..5)
+                    .filter(|other| self.own_sound(*other) == self.own_sound(*i))
+                    .count()
+            };
+            let common = (0..5).rev().max_by_key(uses).unwrap_or(0);
+            let (sound, volume) = self.own_sound(common);
+            SharedSound {
+                enabled: self.sound_is_shared(),
+                sound,
+                volume,
+            }
+        })
+    }
+    /// Switch between one sound for all prayers and a sound for each prayer.
+    pub fn share_sound(&mut self, enabled: bool) {
+        let shared = self.shared_or_common();
+        // Prayers that were never told apart start from the shared choice, so the
+        // switch changes nothing that is heard. Individual choices come back as left.
+        if !enabled && self.sound_is_shared() && self.prayers_sound_alike() {
+            self.prayer_sounds = [shared.sound; 5];
+            self.prayer_volumes = Some([shared.volume; 5]);
+        }
+        self.shared_sound = Some(SharedSound { enabled, ..shared });
+    }
+    pub fn set_shared_sound(&mut self, sound: SoundChoice) {
+        self.shared_sound = Some(SharedSound {
+            enabled: true,
+            sound,
+            ..self.shared_or_common()
+        });
+    }
+    pub fn set_shared_volume(&mut self, volume: u8) {
+        self.shared_sound = Some(SharedSound {
+            enabled: true,
+            volume,
+            ..self.shared_or_common()
+        });
+    }
+    /// The sound that plays for this prayer, shared or its own.
+    pub fn prayer_sound(&self, index: usize) -> SoundChoice {
+        match self.shared_sound {
+            Some(shared) if shared.enabled => shared.sound,
+            _ => self.prayer_sounds[index],
+        }
+    }
+    /// The level that plays for this prayer, shared or its own.
     pub fn prayer_volume(&self, index: usize) -> u8 {
+        match self.shared_sound {
+            Some(shared) if shared.enabled => shared.volume,
+            _ => self.own_volume(index),
+        }
+    }
+    fn own_volume(&self, index: usize) -> u8 {
         self.prayer_volumes
             .as_ref()
             .and_then(|levels| levels.get(index))
@@ -367,6 +466,102 @@ mod tests {
             [crate::services::sounds::SoundChoice::MesharyAlafase; 5]
         );
         assert_eq!(std::fs::read(&path).unwrap(), before);
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod shared_sound_tests {
+    use super::*;
+    const YASER: SoundChoice = SoundChoice::YaserFaylakawi;
+    const AHMED: SoundChoice = SoundChoice::AhmedAlnafis;
+    fn heard(settings: &Settings) -> Vec<(SoundChoice, u8)> {
+        (0..5)
+            .map(|i| (settings.prayer_sound(i), settings.prayer_volume(i)))
+            .collect()
+    }
+    #[test]
+    fn older_settings_sound_the_same_and_are_not_rewritten() {
+        let folder = storage::test_directory("shared-sound");
+        let path = folder.join("settings.json");
+        let mut settings = Settings::default();
+        settings.save(&path).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        for field in ["shared_sound", "alert_position", "alert_screen"] {
+            assert!(!text.contains(field), "{field}");
+        }
+        assert!(Settings::load(&path).unwrap().sound_is_shared());
+        // Different prayers open as separate, and keep what they had.
+        settings.prayer_sounds[0] = YASER;
+        assert!(!settings.sound_is_shared());
+        assert_eq!(settings.prayer_sound(0), YASER);
+        settings.prayer_sounds = Default::default();
+        settings.prayer_volumes = Some([70, 70, 70, 70, 20]);
+        assert!(!settings.sound_is_shared());
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+    #[test]
+    fn switching_restores_individual_choices_and_the_shared_one() {
+        let folder = storage::test_directory("shared-sound-switch");
+        let path = folder.join("settings.json");
+        let mut settings = Settings {
+            prayer_volumes: Some([10, 20, 30, 40, 50]),
+            ..Settings::default()
+        };
+        settings.prayer_sounds[0] = YASER;
+        let individual = heard(&settings);
+        settings.set_shared_sound(AHMED);
+        settings.set_shared_volume(80);
+        assert!(settings.sound_is_shared());
+        assert_eq!(heard(&settings), [(AHMED, 80); 5]);
+        settings.save(&path).unwrap();
+        assert_eq!(Settings::load(&path).unwrap(), settings);
+        settings.share_sound(false);
+        assert_eq!(heard(&settings), individual);
+        settings.share_sound(true);
+        assert_eq!(heard(&settings), [(AHMED, 80); 5]);
+        settings.set_shared_volume(101);
+        assert!(settings.save(&path).is_err());
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+    #[test]
+    fn separating_prayers_that_were_never_told_apart_changes_nothing_heard() {
+        let mut settings = Settings::default();
+        settings.set_shared_sound(AHMED);
+        settings.set_shared_volume(35);
+        settings.share_sound(false);
+        assert!(!settings.sound_is_shared());
+        assert_eq!(heard(&settings), [(AHMED, 35); 5]);
+    }
+    #[test]
+    fn the_first_unification_uses_the_most_common_choice() {
+        let mut settings = Settings {
+            prayer_sounds: [YASER, AHMED, AHMED, YASER, AHMED],
+            ..Settings::default()
+        };
+        settings.share_sound(true);
+        assert_eq!(heard(&settings), [(AHMED, 70); 5]);
+        // A tie goes to the earliest prayer.
+        let mut tie = Settings {
+            prayer_sounds: [YASER, AHMED, AHMED, YASER, SoundChoice::default()],
+            ..Settings::default()
+        };
+        tie.share_sound(true);
+        assert_eq!(heard(&tie), [(YASER, 70); 5]);
+    }
+    #[test]
+    fn alert_place_and_screen_roundtrip_and_reject_a_bad_identifier() {
+        let folder = storage::test_directory("alert-place");
+        let path = folder.join("settings.json");
+        let mut settings = Settings {
+            alert_position: AlertPosition::BottomCenter,
+            alert_screen: AlertScreen::Device("test-screen".into()),
+            ..Settings::default()
+        };
+        settings.save(&path).unwrap();
+        assert_eq!(Settings::load(&path).unwrap(), settings);
+        settings.alert_screen = AlertScreen::Device("x\n".into());
+        assert!(settings.save(&path).is_err());
         std::fs::remove_dir_all(folder).unwrap();
     }
 }

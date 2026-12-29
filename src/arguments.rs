@@ -30,6 +30,7 @@ pub fn validate<'a>(
             | "--qa-isolated"
             | "--runtime-smoke-test"
             | "--interface-smoke-test"
+            | "--alert-placement-smoke-test"
             | "--chaos-smoke-test"
             | "--pixel-smoke-test"
             | "--calculated-preview"
@@ -78,6 +79,8 @@ mod tests {
         assert!(validate(["--runtime-preview"], false).is_err());
         assert!(validate(["--pixel-smoke-test"], false).is_err());
         assert!(validate(["--pixel-smoke-test"], true).is_ok());
+        assert!(validate(["--alert-placement-smoke-test"], false).is_err());
+        assert!(validate(["--alert-placement-smoke-test"], true).is_ok());
         assert!(validate(["--start-hidden"], false).is_ok());
         assert!(validate(["--quit-running"], false).is_ok());
         assert!(!isolated_instance(["--quit-running"]));

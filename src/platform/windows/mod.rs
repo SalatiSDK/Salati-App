@@ -1,6 +1,7 @@
 pub mod audio;
 pub mod clipboard;
 pub mod digest;
+pub mod displays;
 pub mod frame;
 pub mod hijri;
 pub mod host;

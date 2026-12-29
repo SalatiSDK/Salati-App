@@ -347,6 +347,7 @@ pub fn start(main: &MainWindow, tray: &SalatiTray, complete: Rc<Cell<bool>>) -> 
             for i in 0..5 {
                 main.invoke_set_prayer_volume(i, 0);
             }
+            main.invoke_set_shared_volume(0);
             step.set(1);
             return;
         }
@@ -365,11 +366,11 @@ pub fn start(main: &MainWindow, tray: &SalatiTray, complete: Rc<Cell<bool>>) -> 
             tray_check.set(TrayCheck::Done);
         }
         let mut s = stats.get();
-        match rng.below(20) {
+        match rng.below(26) {
             0 | 1 => {
                 main.set_settings_open(true);
                 main.set_alert_status_open(false);
-                main.set_settings_page(rng.below(10) as i32);
+                main.set_settings_page(rng.below(11) as i32);
                 s[0] += 1;
             }
             2 => main.set_settings_open(false),
@@ -403,6 +404,17 @@ pub fn start(main: &MainWindow, tray: &SalatiTray, complete: Rc<Cell<bool>>) -> 
             }
             17 => main.invoke_set_minimize_to_tray(rng.below(2) == 0),
             18 => main.invoke_cancel_pending_alert(),
+            19 => main.invoke_set_sound_shared(rng.below(2) == 0),
+            20 => main.invoke_set_shared_sound(rng.below(7) as i32),
+            21 => main.invoke_set_alert_position(rng.below(11) as i32 - 1),
+            22 => main.invoke_set_alert_screen(
+                ["main", "active", "not-connected", ""][rng.below(4) as usize].into(),
+            ),
+            23 => {
+                main.invoke_preview_placement();
+                s[2] += 1;
+            }
+            24 => main.invoke_refresh_displays(),
             _ => main.invoke_preference_action(7),
         }
         // Invariants visible to the owner.
@@ -424,8 +436,13 @@ pub fn start(main: &MainWindow, tray: &SalatiTray, complete: Rc<Cell<bool>>) -> 
         let skin = main.global::<crate::Skin>();
         assert_eq!(skin.get_foreground(), main.get_palette_foreground(), "Skin lags palette");
         assert_eq!(skin.get_accent(), main.get_palette_accent(), "Skin accent lags palette");
-        assert!((0..=9).contains(&main.get_settings_page()));
+        assert!((0..=10).contains(&main.get_settings_page()));
         assert!((-2..=2).contains(&main.get_hijri_offset()));
+        assert!(salati::services::alert_placement::AlertPosition::from_index(
+            main.get_alert_position()
+        )
+        .is_some());
+        assert!(!main.get_alert_screen().is_empty());
         if main.window().is_visible() && rng.below(25) == 0 {
             main.window().take_snapshot().expect("Render snapshot");
         }

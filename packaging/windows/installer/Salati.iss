@@ -52,8 +52,10 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-; Windows 11 only.
-MinVersion=10.0.22000
+; Windows 10 version 1809 (build 17763, LTSC 2019) or later, and Windows 11.
+; The binary itself loads from build 14393 (SystemParametersInfoForDpi in
+; Slint); 17763 is the oldest Windows 10 edition still serviced.
+MinVersion=10.0.17763
 ShowLanguageDialog=auto
 LanguageDetectionMethod=uilanguage
 ; Fallback when --quit-running could not close an older copy.

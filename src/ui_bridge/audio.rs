@@ -4,6 +4,27 @@ use slint::{ComponentHandle, Model};
 use std::sync::{Arc, atomic::Ordering};
 use std::{cell::RefCell, rc::Rc};
 
+/// Name of the chosen output, and of the device behind the system default.
+/// An empty name means the chosen output is not connected (or not read yet).
+pub fn sync_output_name(main: &MainWindow) {
+    let id = main.get_audio_output_id();
+    let name = main
+        .get_audio_outputs()
+        .iter()
+        .find(|output| {
+            if id.is_empty() {
+                output.fallback
+            } else {
+                output.id == id
+            }
+        })
+        .map(|output| output.name)
+        .unwrap_or_default();
+    if main.get_audio_output_name() != name {
+        main.set_audio_output_name(name);
+    }
+}
+
 pub fn connect(window: &MainWindow, tray: &SalatiTray, player: Rc<RefCell<SoundPlayer>>) {
     let weak = window.as_weak();
     let active = player.borrow().active_generation();
@@ -94,26 +115,36 @@ pub fn connect(window: &MainWindow, tray: &SalatiTray, player: Rc<RefCell<SoundP
         main.set_outputs_busy(true);
         let weak = main.as_weak();
         std::thread::spawn(move || {
-            let result =
-                salati::platform::windows::audio::available_outputs().map_err(|e| e.to_string());
+            let result = salati::platform::windows::audio::available_outputs()
+                .map(|outputs| {
+                    let default = salati::platform::windows::audio::default_output();
+                    (outputs, default)
+                })
+                .map_err(|e| e.to_string());
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(main) = weak.upgrade() {
                     main.set_outputs_busy(false);
                     match result {
-                        Ok(outputs) => {
+                        Ok((outputs, default)) => {
                             main.set_outputs_error("".into());
+                            let (ids, names): (Vec<_>, Vec<_>) = outputs.into_iter().unzip();
+                            let labels = salati::services::device_names::labels(&names);
                             main.set_audio_outputs(
                                 Rc::new(slint::VecModel::from(
-                                    outputs
-                                        .into_iter()
-                                        .map(|(id, name)| crate::AudioOutput {
+                                    ids.into_iter()
+                                        .zip(labels)
+                                        .map(|(id, label)| crate::AudioOutput {
+                                            fallback: default.as_ref() == Some(&id),
                                             id: id.into(),
-                                            name: name.into(),
+                                            name: label.title.into(),
+                                            detail: label.detail.into(),
                                         })
                                         .collect::<Vec<_>>(),
                                 ))
                                 .into(),
                             );
+                            main.set_outputs_loaded(true);
+                            sync_output_name(&main);
                         }
                         Err(_) => main.set_outputs_error("unavailable".into()),
                     }
@@ -125,7 +156,8 @@ pub fn connect(window: &MainWindow, tray: &SalatiTray, player: Rc<RefCell<SoundP
     let weak = window.as_weak();
     window.on_preview_volume(move |volume| {
         if let Some(main) = weak.upgrade()
-            && (main.get_audio_prayer_index() < 0
+            && (main.get_sound_shared()
+                || main.get_audio_prayer_index() < 0
                 || main.get_audio_prayer_index() == main.get_sound_prayer_index())
         {
             live_volume

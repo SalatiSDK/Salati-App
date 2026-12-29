@@ -100,7 +100,7 @@ pub fn fit(window: &slint::Window) -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         })
         .ok_or("Native main window unavailable")??;
-    super::rounding::apply(window, false)?;
+    super::rounding::apply(window)?;
     Ok(())
 }
 
@@ -147,5 +147,5 @@ pub fn verify(window: &slint::Window) {
             );
         })
         .expect("Main window must exist");
-    super::rounding::verify(window, false);
+    super::rounding::verify(window, crate::services::alert_placement::Edge::None);
 }

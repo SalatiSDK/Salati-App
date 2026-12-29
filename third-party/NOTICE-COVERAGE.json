@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "lockSha256": "3b6e927f2cbd9e071d7322e36078caf74f3d89ab71a2b2c0c40a19a3635eae3b",
-  "noticeSha256": "800137ad5c3719c8540865c13f1ffb60f2fe533b57f64ab1bcf3dcf9446dcd9e",
+  "lockSha256": "1b0ee32191c79058c7ebcc9b3cb6f2e39ed4c842fc647e1f95fdd2e225563df6",
+  "noticeSha256": "2f08b3bff89465324b0fb68705da88967ba571f9adb2e33e50b7f2d74fdbe39e",
   "legalApproval": false,
   "missingTexts": [],
   "packages": [
@@ -1064,7 +1064,7 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "declaredLicense": "MIT OR Apache-2.0",
       "noticeTexts": 2,
       "source": "https://github.com/serde-rs/json"

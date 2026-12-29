@@ -353,6 +353,203 @@ export component SRow inherits Rectangle {
         }
     }
 }
+// A row whose text is never cut: the title wraps, and a smaller second line
+// adds what tells similar items apart. For names Salati does not choose.
+export component SDetailRow inherits Rectangle {
+    in property <string> text;
+    in property <string> detail;
+    in property <image> icon;
+    in property <bool> show-icon: false;
+    in property <bool> arabic: true;
+    in property <bool> selected: false;
+    in property <bool> arrow: false;
+    in property <float> unit: 1;
+    callback clicked();
+    private property <length> lead: (root.show-icon ? 44px : 14px)*root.unit;
+    private property <length> trail: 34px*root.unit;
+    height: max(56px*root.unit, lines.preferred-height);
+    vertical-stretch: 0;
+    border-radius: 9px*root.unit;
+    clip: true;
+    background: touch.pressed ? #ffffff12 : (touch.has-hover && Skin.pointer-active) || (focus.has-focus && Skin.keyboard-mode) ? #ffffff08 : transparent;
+    if root.show-icon: Image {
+        x: root.arabic ? parent.width - 37px*root.unit : 14px*root.unit;
+        y: (parent.height - self.height)/2;
+        width: 20px*root.unit;
+        height: self.width;
+        source: root.icon;
+        colorize: Skin.muted;
+    }
+    lines := VerticalLayout {
+        x: root.arabic ? root.trail : root.lead;
+        y: (parent.height - self.height)/2;
+        width: parent.width - root.lead - root.trail;
+        height: self.preferred-height;
+        padding-top: 9px*root.unit;
+        padding-bottom: 9px*root.unit;
+        spacing: 2px*root.unit;
+        SText {
+            value: root.text;
+            color: Skin.foreground;
+            font-size: 14px*root.unit;
+            horizontal-alignment: root.arabic ? right : left;
+            wrap: word-wrap;
+        }
+        if root.detail != "": SText {
+            value: root.detail;
+            color: Skin.muted;
+            font-size: 12px*root.unit;
+            horizontal-alignment: root.arabic ? right : left;
+            wrap: word-wrap;
+        }
+    }
+    if root.arrow || root.selected: Image {
+        x: root.arabic ? 8px*root.unit : parent.width - 26px*root.unit;
+        y: (parent.height - self.height)/2;
+        width: 18px*root.unit;
+        height: self.width;
+        source: root.selected ? @image-url("../assets/icons/material/check.svg") : root.arabic ? @image-url("../assets/icons/material/chevron_left.svg") : @image-url("../assets/icons/material/chevron_right.svg");
+        colorize: Skin.muted;
+    }
+    Rectangle {
+        x: 14px*root.unit;
+        y: parent.height - 1px;
+        width: parent.width - 28px*root.unit;
+        height: 1px;
+        background: #ffffff0a;
+    }
+    accessible-role: button;
+    accessible-label: root.text+" "+root.detail;
+    accessible-description: root.selected ? "selected" : "";
+    accessible-action-default => {
+        root.clicked();
+    }
+    forward-focus: focus;
+    touch := TouchArea {
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+    focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Return || e.text == Key.Space {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+// A drawn screen with eight places around it; the centre is not one. The small alert sits exactly where the real
+// one appears; left and right are physical in both languages.
+export component SPlacePicker inherits Rectangle {
+    in property <int> selected: 2;
+    in property <float> aspect: 1.78;
+    in property <[string]> names;
+    in property <float> unit: 1;
+    in property <bool> motion: false;
+    callback chosen(int);
+    private property <int> lane: mod(root.selected,3);
+    private property <int> line: floor(root.selected/3);
+    height: 196px*root.unit;
+    vertical-stretch: 0;
+    screen := Rectangle {
+        height: min(172px*root.unit, (root.width - 40px*root.unit)/root.aspect);
+        width: self.height*root.aspect;
+        x: (parent.width - self.width)/2;
+        y: (parent.height - self.height)/2;
+        border-radius: 8px*root.unit;
+        border-width: 1.5px*root.unit;
+        border-color: Skin.muted.with-alpha(0.45);
+        background: #00000024;
+        clip: true;
+        for name[index] in root.names: Rectangle {
+            visible: index != 4;
+            x: parent.width*mod(index,3)/3;
+            y: parent.height*floor(index/3)/3;
+            width: parent.width/3;
+            height: parent.height/3;
+            background: touch.pressed ? #ffffff1c : (touch.has-hover && Skin.pointer-active) || (focus.has-focus && Skin.keyboard-mode) ? #ffffff12 : transparent;
+            Rectangle {
+                width: 5px*root.unit;
+                height: self.width;
+                border-radius: self.width/2;
+                background: Skin.muted.with-alpha(0.4);
+                visible: index != root.selected;
+            }
+            accessible-role: button;
+            accessible-label: name;
+            accessible-description: index == root.selected ? "selected" : "";
+            accessible-action-default => {
+                root.chosen(index);
+            }
+            forward-focus: focus;
+            touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    focus.focus();
+                    root.chosen(index);
+                }
+            }
+            focus := FocusScope {
+                width: 0px;
+                height: 0px;
+                key-pressed(e) => {
+                    if e.text == Key.Return || e.text == Key.Space {
+                        root.chosen(index);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+        }
+        // Follows Edge in services/alert_placement.rs.
+        card := Rectangle {
+            property <length> free-x: parent.width - self.width;
+            property <length> free-y: parent.height - self.height;
+            property <length> inset: root.lane == 1 ? 0px : 10px*root.unit;
+            property <length> round: 4px*root.unit;
+            property <bool> at-left: root.lane == 0;
+            property <bool> at-right: root.lane == 2;
+            property <bool> at-top: root.selected == 1;
+            property <bool> at-bottom: root.selected == 7;
+            width: min(54px*root.unit, parent.width*0.62);
+            height: 18px*root.unit;
+            x: self.free-x*root.lane/2;
+            y: root.line == 0 ? self.inset : root.line == 1 ? self.free-y/2 : self.free-y - self.inset;
+            animate x, y { duration: root.motion ? 180ms : 0ms; easing: ease-out; }
+            background: Skin.selection;
+            border-top-left-radius: self.at-left || self.at-top ? 0px : self.round;
+            border-top-right-radius: self.at-right || self.at-top ? 0px : self.round;
+            border-bottom-left-radius: self.at-left || self.at-bottom ? 0px : self.round;
+            border-bottom-right-radius: self.at-right || self.at-bottom ? 0px : self.round;
+            Rectangle {
+                width: card.at-top || card.at-bottom ? parent.width : 2px*root.unit;
+                height: card.at-top || card.at-bottom ? 2px*root.unit : parent.height;
+                x: card.at-left || card.at-top || card.at-bottom ? 0px : parent.width - self.width;
+                y: card.at-bottom ? parent.height - self.height : 0px;
+                background: Skin.accent;
+            }
+            Rectangle {
+                width: parent.width*0.5;
+                height: 2px*root.unit;
+                y: 6px*root.unit;
+                border-radius: 1px*root.unit;
+                background: Skin.foreground.with-alpha(0.85);
+            }
+            Rectangle {
+                width: parent.width*0.34;
+                height: 2px*root.unit;
+                y: 11px*root.unit;
+                border-radius: 1px*root.unit;
+                background: Skin.muted.with-alpha(0.7);
+            }
+        }
+    }
+}
 export component SToggle inherits Rectangle {
     in property <string> text;
     in property <string> label: root.text;

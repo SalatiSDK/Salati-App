@@ -1,6 +1,6 @@
 import { Ambience } from "ambience.slint";
 import {
-    SButton, SIconButton, SCard, SChoice, SQuickRow, SRow, SSection, SToggle, SStepper, SSlider, SText, Skin, Typography
+    SButton, SIconButton, SCard, SChoice, SDetailRow, SPlacePicker, SQuickRow, SRow, SSection, SToggle, SStepper, SSlider, SText, Skin, Typography
 }
 from "controls.slint";
 import {
@@ -10,7 +10,8 @@ from "types.slint";
 export struct PrayerRow {
     id: int, name: string, time: string, active: bool, next: bool
 }
-export struct AudioOutput { id: string, name: string }
+export struct AudioOutput { id: string, name: string, detail: string, fallback: bool }
+export struct AlertDisplay { id: string, name: string, detail: string }
 export component MainWindow inherits Window {
     title: root.development-mode ? "Salati | صلاتي — Development" : "Salati | صلاتي";
     icon: @image-url("../assets/brand/logo.png");
@@ -52,6 +53,23 @@ export component MainWindow inherits Window {
     in property <string> audio-error;
     in property <[AudioOutput]> audio-outputs;
     in property <string> audio-output-id;
+    in-out property <string> audio-output-name;
+    in-out property <bool> outputs-loaded: false;
+    // One sound and level for all prayers, or a choice for each.
+    in-out property <bool> sound-shared: true;
+    // Grid cell 0..8 from the top left, without the centre (4); screen "main", "active" or a device identity.
+    in-out property <int> alert-position: 2;
+    in-out property <string> alert-screen: "main";
+    in property <[AlertDisplay]> alert-displays;
+    in property <float> alert-screen-aspect: 1.78;
+    in property <bool> alert-screen-missing: false;
+    callback set-sound-shared(bool);
+    callback set-shared-sound(int);
+    callback set-shared-volume(int);
+    callback set-alert-position(int);
+    callback set-alert-screen(string);
+    callback refresh-displays();
+    callback preview-placement();
     in property <bool> minimize-to-tray: false;
     in property <bool> auto-update-check: true;
     in-out property <bool> outputs-busy: false;
@@ -123,7 +141,12 @@ export component MainWindow inherits Window {
     private property <string> number-font: root.arabic ? Typography.number-ar : Typography.latin;
     private property <[string]> voice-names: root.arabic ? ["عبدالرحمن الهندي","أحمد النفيس","منصور الزهراني","مشاري العفاسي","ناصر القطامي","ياسر الفيلكاوي"] : ["Abdulrahman Alhindi","Ahmed Alnafis","Mansor Alzhrani","Meshary Alafasy","Nasser Alqatami","Yaser Faylakawi"];
     in property <[string]> city-names;
-    private property <[string]> page-names: root.arabic ? ["الإعدادات","العرض","المنطقة","الإقامة","التنبيهات والصوت","التنبيهات والصوت","التطبيق","اختيار الصوت","حول صلاتي","مخرج الصوت"] : ["Settings","Display","City","Iqama","Alerts & sound","Alerts & sound","Application","Choose sound","About Salati","Audio output"];
+    private property <[string]> page-names: root.arabic ? ["الإعدادات","العرض","المنطقة","الإقامة","التنبيهات والصوت","التنبيهات والصوت","التطبيق","اختيار الصوت","حول صلاتي","مخرج الصوت","مكان التنبيه"] : ["Settings","Display","City","Iqama","Alerts & sound","Alerts & sound","Application","Choose sound","About Salati","Audio output","Alert place"];
+    private property <[string]> place-names: root.arabic ? ["أعلى اليسار","أعلى الوسط","أعلى اليمين","يسار الوسط","","يمين الوسط","أسفل اليسار","أسفل الوسط","أسفل اليمين"] : ["Top left","Top centre","Top right","Middle left","","Middle right","Bottom left","Bottom centre","Bottom right"];
+    private property <string> output-label: root.audio-output-id==""
+        ? (root.arabic?"افتراضي الجهاز":"System default")+(root.audio-output-name!=""?" · "+root.audio-output-name:"")
+        : root.audio-output-name!="" ? root.audio-output-name
+        : root.outputs-loaded ? (root.arabic?"المخرج المختار غير متصل":"The chosen output is not connected") : "…";
     callback set-sound(int,int);
     callback set-volume(int);
     callback set-prayer-volume(int,int);
@@ -175,7 +198,7 @@ export component MainWindow inherits Window {
         if root.alert-status-open {
             root.alert-status-open=false;
         }
-        else if root.settings-page == 7 || root.settings-page == 9 {
+        else if root.settings-page == 7 || root.settings-page == 9 || root.settings-page == 10 {
             root.settings-page=4;
         }
         else if root.settings-page != 0 {
@@ -189,10 +212,25 @@ export component MainWindow inherits Window {
     function page(i: int) {
         root.stop-audio();
         root.settings-page=i;
-        if i == 9 { root.refresh-outputs(); }
+        if i == 4 || i == 9 { root.refresh-outputs(); }
+        if i == 10 { root.refresh-displays(); }
         if i == 6 { root.startup-action(false); }
         root.alert-status-open=false;
         settings-body.content-y=0px;
+    }
+    // Used by the interface probe to capture what is below the fold.
+    public function scroll-settings(offset: float) {
+        settings-body.content-y=-offset*root.u*1px;
+    }
+    // Preview with a prayer whose alert is on; a disabled one is stopped at once.
+    function audible-prayer() -> int {
+        return root.alerts[0] ? 0 : root.alerts[1] ? 1 : root.alerts[2] ? 2 : root.alerts[3] ? 3 : root.alerts[4] ? 4 : 0;
+    }
+    function edit-sound(prayer: int) {
+        root.stop-audio();
+        root.sound-prayer-index=prayer;
+        root.audio-volume=root.prayer-volumes[prayer];
+        root.page(7);
     }
     changed settings-open => {
         settings-body.content-y=0px;
@@ -1082,17 +1120,42 @@ export component MainWindow inherits Window {
                         if !self.has-focus && root.hotkey-recording>=0 {root.end-hotkey();}
                     }
                 }
-                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"التنبيه والأذان لكل صلاة":"Alert and adhan per prayer";}
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"التنبيه والصوت":"Alert and sound";}
                 SCard {
                     unit:root.u;
-                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
+                    SDetailRow {unit:root.u;arabic:root.arabic;arrow:true;
+                        show-icon:true;icon:@image-url("../assets/icons/material/notifications.svg");
+                        text:root.arabic?"مكان التنبيه":"Alert place";detail:root.place-names[root.alert-position];
+                        clicked=>{root.page(10);}}
+                    SDetailRow {unit:root.u;arabic:root.arabic;arrow:true;
                         show-icon:true;icon:@image-url("../assets/icons/material/tune.svg");
-                        text:root.arabic?"مخرج الصوت":"Audio output";
-                        value:root.audio-output-id==""?(root.arabic?"الافتراضي":"Default"):(root.arabic?"مخصص":"Custom");
-                        clicked=>{root.page(9);}
-                    }
+                        text:root.arabic?"مخرج الصوت":"Audio output";detail:root.output-label;
+                        clicked=>{root.page(9);}}
                 }
+                SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"الأذان":"Adhan";}
                 SCard {
+                    unit:root.u;
+                    Rectangle {
+                        height:54px*root.u;
+                        SChoice {x:12px*root.u;y:10px*root.u;width:parent.width - 24px*root.u;unit:root.u;
+                            options:root.arabic?["صوت واحد للكل","صوت لكل صلاة"]:["One for all","One per prayer"];
+                            selected:root.sound-shared?0:1;
+                            chosen(i)=>{if (i==0)!=root.sound-shared {root.stop-audio();root.set-sound-shared(i==0);}}}
+                    }
+                    if root.sound-shared:SDetailRow {unit:root.u;arabic:root.arabic;arrow:true;
+                        show-icon:true;icon:@image-url("../assets/icons/material/volume_up.svg");
+                        text:root.arabic?"صوت الأذان":"Adhan sound";
+                        detail:root.voice-names[root.sound-choices[0]]+" · "+root.prayer-volumes[0]+"%";
+                        clicked=>{root.edit-sound(root.audible-prayer());}}
+                }
+                // One sound: the prayers only need their switches.
+                if root.sound-shared:SCard {
+                    unit:root.u;
+                    for enabled[index] in root.alerts:SToggle {unit:root.u;arabic:root.arabic;ink:Skin.foreground;accent:root.palette-accent;light:true;
+                        text:root.prayer-name(index);checked:enabled;
+                        toggled(value)=>{root.set-prayer-enabled(index,value);}}
+                }
+                if !root.sound-shared:SCard {
                     unit:root.u;
                     for choice[index] in root.sound-choices:Rectangle {
                         height:82px*root.u;
@@ -1111,11 +1174,11 @@ export component MainWindow inherits Window {
                                 value:root.voice-names[choice]+" · "+root.prayer-volumes[index]+"%";color:Skin.muted;font-size:12px*root.u;
                                 vertical-alignment:center;horizontal-alignment:root.arabic?right:left;}
                             accessible-role:button;accessible-label:(root.arabic?"إعداد تنبيه ":"Configure alert for ")+root.prayer-name(index);
-                            accessible-action-default=>{root.stop-audio();root.sound-prayer-index=index;root.audio-volume=root.prayer-volumes[index];root.page(7);}
+                            accessible-action-default=>{root.edit-sound(index);}
                             forward-focus:voice-focus;
-                            voice-touch := TouchArea {clicked=>{voice-focus.focus();root.stop-audio();root.sound-prayer-index=index;root.audio-volume=root.prayer-volumes[index];root.page(7);}}
+                            voice-touch := TouchArea {clicked=>{voice-focus.focus();root.edit-sound(index);}}
                             voice-focus := FocusScope {width:0px;height:0px;key-pressed(e)=>{
-                                if e.text == Key.Return || e.text == Key.Space {root.stop-audio();root.sound-prayer-index=index;root.audio-volume=root.prayer-volumes[index];root.page(7);return accept;}
+                                if e.text == Key.Return || e.text == Key.Space {root.edit-sound(index);return accept;}
                                 return reject;}}
                         }
                         SToggle {x:root.arabic?0px:parent.width - 68px*root.u;width:68px*root.u;height:parent.height;
@@ -1129,21 +1192,63 @@ export component MainWindow inherits Window {
             if root.settings-open && root.settings-page == 9 && !root.alert-status-open: VerticalLayout {
                 spacing:13px*root.u;
                 SCard {unit:root.u;
-                    SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;arrow:false;
+                    SDetailRow {unit:root.u;arabic:root.arabic;
                         text:root.arabic?"افتراضي الجهاز":"System default";selected:root.audio-output-id=="";
+                        detail:root.arabic?"يتبع المخرج المختار في Windows":"Follows the output chosen in Windows";
                         clicked=>{root.stop-audio();root.set-output("");}}
-                    for output in root.audio-outputs:SRow {unit:root.u;arabic:root.arabic;light:true;ink:Skin.foreground;muted:Skin.muted;
-                        arrow:false;text:output.name;selected:root.audio-output-id==output.id;
+                    for output in root.audio-outputs:SDetailRow {unit:root.u;arabic:root.arabic;
+                        text:output.name;selected:root.audio-output-id==output.id;
+                        detail:output.detail+(output.fallback?(output.detail!=""?" · ":"")+(root.arabic?"الافتراضي حالياً":"current default"):"");
                         clicked=>{root.stop-audio();root.set-output(output.id);}}
                 }
-                SText {height:70px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;
-                    value:root.outputs-error!=""?(root.arabic?"تعذر قراءة مخارج الصوت.":"Audio outputs could not be loaded."):root.outputs-busy?(root.arabic?"جارٍ قراءة المخارج…":"Loading outputs…"):(root.arabic?"اختر الجهاز الذي تسمع منه تنبيهات صلاتي.":"Choose where Salati plays its alerts.");}
+                // Hearing it is the surest way to tell two outputs apart.
+                SButton {unit:root.u;primary:true;accent:root.palette-accent;
+                    enabled:!root.muted;
+                    text:root.audio-state==AudioState.requested?(root.arabic?"إيقاف":"Stop"):(root.arabic?"تجربة الصوت":"Test sound");
+                    clicked=>{
+                        if root.audio-state==AudioState.requested {root.stop-audio();}
+                        else {root.play-prayer-audio(root.audible-prayer());}
+                    }}
+                SText {height:56px*root.u;wrap:word-wrap;color:root.palette-muted;vertical-alignment:center;horizontal-alignment:root.arabic?right:left;
+                    value:root.outputs-error!=""?(root.arabic?"تعذر قراءة مخارج الصوت.":"Audio outputs could not be loaded.")
+                        :root.outputs-busy && !root.outputs-loaded?(root.arabic?"جارٍ قراءة المخارج…":"Loading outputs…")
+                        :root.audio-output-id!="" && root.audio-output-name=="" && root.outputs-loaded?(root.arabic?"المخرج المختار غير متصل. وصّله أو اختر غيره.":"The chosen output is not connected. Connect it or choose another.")
+                        :root.audio-error!=""?root.audio-error
+                        :root.muted?(root.arabic?"الصوت مكتوم الآن.":"Sound is muted now."):"";}
+            }
+            if root.settings-open && root.settings-page == 10 && !root.alert-status-open: VerticalLayout {
+                spacing:13px*root.u;
+                SCard {unit:root.u;
+                    SPlacePicker {unit:root.u;names:root.place-names;selected:root.alert-position;
+                        aspect:root.alert-screen-aspect;motion:root.motion-active;
+                        chosen(i)=>{root.set-alert-position(i);}}
+                    SText {height:34px*root.u;value:root.place-names[root.alert-position];color:Skin.foreground;font-size:14px*root.u;
+                        horizontal-alignment:center;vertical-alignment:top;}
+                }
+                // With one screen there is nothing to choose.
+                if root.alert-displays.length>1 || root.alert-screen!="main":SSection {unit:root.u;arabic:root.arabic;value:root.arabic?"الشاشة":"Screen";}
+                if root.alert-displays.length>1 || root.alert-screen!="main":SCard {unit:root.u;
+                    for display in root.alert-displays:SDetailRow {unit:root.u;arabic:root.arabic;
+                        text:display.name;detail:display.detail;selected:root.alert-screen==display.id;
+                        clicked=>{root.set-alert-screen(display.id);}}
+                    SDetailRow {unit:root.u;arabic:root.arabic;
+                        text:root.arabic?"الشاشة التي أعمل عليها":"The screen I am using";
+                        detail:root.arabic?"تتبع النافذة المفتوحة أمامك":"Follows the window in front of you";
+                        selected:root.alert-screen=="active";
+                        clicked=>{root.set-alert-screen("active");}}
+                }
+                if root.alert-screen-missing:SText {height:44px*root.u;wrap:word-wrap;color:root.palette-accent;font-size:12px*root.u;
+                    vertical-alignment:center;horizontal-alignment:root.arabic?right:left;
+                    value:root.arabic?"الشاشة المختارة غير متصلة؛ يظهر التنبيه على الشاشة الأساسية حتى تعود.":"The chosen screen is not connected; alerts use the main screen until it returns.";}
+                SButton {unit:root.u;primary:true;accent:root.palette-accent;
+                    text:root.arabic?"تجربة المكان":"Show it there";
+                    clicked=>{root.preview-placement();}}
             }
             if root.settings-open && root.settings-page == 7 && !root.alert-status-open: VerticalLayout {
                 spacing:13px*root.u;
                 SText {
                     height:36px*root.u;
-                    value:root.prayer-name(root.sound-prayer-index);
+                    value:root.sound-shared?(root.arabic?"كل الصلوات":"All prayers"):root.prayer-name(root.sound-prayer-index);
                     font-size:18px*root.u;
                     color:root.palette-foreground;
                     horizontal-alignment:center;
@@ -1161,7 +1266,7 @@ export component MainWindow inherits Window {
                             label:root.arabic?"مستوى الصوت":"Volume";
                             editing(active)=>{root.volume-editing=active;}
                             changing(v)=>{root.preview-volume(v);}
-                            released(v)=>{root.set-prayer-volume(root.sound-prayer-index,v);}
+                            released(v)=>{if root.sound-shared {root.set-shared-volume(v);} else {root.set-prayer-volume(root.sound-prayer-index,v);}}
                         }
                     }
                 }
@@ -1178,7 +1283,7 @@ export component MainWindow inherits Window {
                         selected:root.sound-choices[root.sound-prayer-index]==index;
                         clicked=> {
                             root.stop-audio();
-                            root.set-sound(root.sound-prayer-index,index);
+                            if root.sound-shared {root.set-shared-sound(index);} else {root.set-sound(root.sound-prayer-index,index);}
                         }
                     }
                 }

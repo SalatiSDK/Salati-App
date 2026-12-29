@@ -9,8 +9,12 @@ pub mod hotkeys;
 pub mod notifications;
 #[cfg(all(windows, any(debug_assertions, feature = "development-preview")))]
 pub mod pixel_probe;
+#[cfg(all(windows, any(debug_assertions, feature = "development-preview")))]
+pub mod placement_probe;
 #[cfg(target_os = "windows")]
 pub mod runtime;
+#[cfg(target_os = "windows")]
+pub mod screens;
 #[cfg(target_os = "windows")]
 pub mod startup;
 #[cfg(target_os = "windows")]

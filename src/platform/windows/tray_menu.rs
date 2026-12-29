@@ -304,7 +304,7 @@ pub fn activate(
         );
         take_foreground(hwnd);
     }
-    super::rounding::apply(window, false)?;
+    super::rounding::apply(window)?;
     Ok(())
 }
 

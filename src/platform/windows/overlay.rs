@@ -1,8 +1,8 @@
-//! App-owned desktop overlay: no taskbar entry, no activation, right-edge placement.
+//! App-owned desktop overlay: no taskbar entry, no activation, placed as the user chose.
+use crate::services::alert_placement::{AlertPosition, AlertScreen, Area, Edge, INSET_LOGICAL};
 use slint::winit_030::{WinitWindowAccessor, winit};
 use windows::Win32::{
     Foundation::{HWND, RECT},
-    Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow},
     UI::WindowsAndMessaging::{
         GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongW, GetWindowRect, HWND_TOPMOST,
         SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOSIZE, SetWindowLongW, SetWindowPos, WS_CAPTION,
@@ -11,7 +11,38 @@ use windows::Win32::{
 };
 
 pub const TITLE: &str = "Salati · Alert";
-const TOP_INSET_LOGICAL: f32 = 48.0;
+
+/// Where one alert goes. Resolved once when it is requested, so an alert never
+/// jumps to another screen while it is visible.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Target {
+    pub position: AlertPosition,
+    work: Area,
+    scale: f32,
+}
+impl Target {
+    pub fn resolve(
+        screen: &AlertScreen,
+        position: AlertPosition,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        let screen = super::displays::resolve(screen).ok_or("No screen is available")?;
+        Ok(Self {
+            position,
+            work: screen.work,
+            scale: screen.scale,
+        })
+    }
+    pub fn edge(&self) -> Edge {
+        self.position.edge()
+    }
+    fn origin(&self, rect: RECT) -> (i32, i32) {
+        self.position.origin(
+            self.work,
+            (rect.right - rect.left, rect.bottom - rect.top),
+            (INSET_LOGICAL * self.scale).round() as i32,
+        )
+    }
+}
 thread_local! { static CREATING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
 
 pub fn creating<T>(create: impl FnOnce() -> T) -> T {
@@ -58,7 +89,11 @@ pub fn attributes(attributes: winit::window::WindowAttributes) -> winit::window:
     }
 }
 
-pub fn place(window: &slint::Window) -> Result<(), Box<dyn std::error::Error>> {
+pub fn place(
+    window: &slint::Window,
+    target: &Target,
+    progress: f32,
+) -> Result<(), Box<dyn std::error::Error>> {
     super::frame::install_alert(window)?;
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     window
@@ -82,40 +117,32 @@ pub fn place(window: &slint::Window) -> Result<(), Box<dyn std::error::Error>> {
                     GWL_EXSTYLE,
                     ((style | WS_EX_NOACTIVATE.0 | WS_EX_TOOLWINDOW.0) & !WS_EX_APPWINDOW.0) as i32,
                 );
-                let monitor = MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTONEAREST);
-                let mut info = MONITORINFO {
-                    cbSize: std::mem::size_of::<MONITORINFO>() as u32,
-                    ..Default::default()
-                };
-                GetMonitorInfoW(monitor, &mut info).ok()?;
-                let mut rect = RECT::default();
-                GetWindowRect(hwnd, &mut rect)?;
-                let x = info.rcMonitor.right - (rect.right - rect.left);
-                let inset = (TOP_INSET_LOGICAL * window.scale_factor()).round() as i32;
-                let y = info.rcMonitor.top
-                    + inset.min(
-                        (info.rcMonitor.bottom - info.rcMonitor.top - (rect.bottom - rect.top))
-                            .max(0),
-                    );
-                SetWindowPos(
-                    hwnd,
-                    Some(HWND_TOPMOST),
-                    x,
-                    y,
-                    0,
-                    0,
-                    SWP_NOACTIVATE | SWP_NOSIZE | SWP_FRAMECHANGED,
-                )?;
+                // Entering a screen with another scale resizes the window during the
+                // first move, so the second pass places the final size.
+                for _ in 0..2 {
+                    let mut rect = RECT::default();
+                    GetWindowRect(hwnd, &mut rect)?;
+                    let (x, y) = target.origin(rect);
+                    SetWindowPos(
+                        hwnd,
+                        Some(HWND_TOPMOST),
+                        x,
+                        y,
+                        0,
+                        0,
+                        SWP_NOACTIVATE | SWP_NOSIZE | SWP_FRAMECHANGED,
+                    )?;
+                }
             }
             Ok(())
         })
         .ok_or("Native overlay window is unavailable")??;
-    super::rounding::apply(window, true)?;
+    super::rounding::reveal(window, target.edge(), progress)?;
     Ok(())
 }
 
 /// Native acceptance check used only by the explicit overlay smoke probe.
-pub fn verify(window: &slint::Window) {
+pub fn verify(window: &slint::Window, target: &Target) {
     super::frame::verify_alert_rewrites(window);
     use windows::Win32::UI::WindowsAndMessaging::{GWL_STYLE, IsWindowVisible, WS_CAPTION};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -137,25 +164,19 @@ pub fn verify(window: &slint::Window) {
                     "Native overlay must be visible"
                 );
                 assert_ne!(GetForegroundWindow(), hwnd);
-                let mut info = MONITORINFO {
-                    cbSize: std::mem::size_of::<MONITORINFO>() as u32,
-                    ..Default::default()
-                };
-                GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut info)
-                    .ok()
-                    .unwrap();
                 let mut rect = RECT::default();
                 GetWindowRect(hwnd, &mut rect).unwrap();
-                let inset = (TOP_INSET_LOGICAL * window.scale_factor()).round() as i32;
-                let expected = info.rcMonitor.top
-                    + inset.min(
-                        (info.rcMonitor.bottom - info.rcMonitor.top - (rect.bottom - rect.top))
-                            .max(0),
-                    );
-                assert_eq!(rect.top, expected);
-                assert_eq!(rect.right, info.rcMonitor.right);
+                assert_eq!((rect.left, rect.top), target.origin(rect), "{target:?}");
+                let work = target.work;
+                assert!(
+                    rect.left >= work.left
+                        && rect.right <= work.right
+                        && rect.top >= work.top
+                        && rect.bottom <= work.bottom,
+                    "The alert stays inside its screen: {target:?}"
+                );
             }
         })
         .expect("Native window must exist during overlay probe");
-    super::rounding::verify(window, true);
+    super::rounding::verify(window, target.edge());
 }

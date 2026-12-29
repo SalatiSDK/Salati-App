@@ -394,6 +394,14 @@ pub fn available_outputs() -> Result<Vec<(String, String)>, Box<dyn Error>> {
     Ok(result)
 }
 
+/// Identity of the device behind the system default, if there is one.
+pub fn default_output() -> Option<String> {
+    use windows::Media::Devices::AudioDeviceRole;
+    super::winrt::initialize().ok()?;
+    let id = MediaDevice::GetDefaultAudioRenderId(AudioDeviceRole::Default).ok()?;
+    (!id.is_empty()).then(|| id.to_string())
+}
+
 #[cfg(any(debug_assertions, feature = "development-preview"))]
 pub fn verify_output_routing() -> Result<(), Box<dyn Error>> {
     use std::time::Duration;

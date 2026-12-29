@@ -3,6 +3,7 @@ use salati::{
     application::{self, Action, Command, Update, Worker},
     platform::windows::audio::SoundPlayer,
     scheduler::Outcome,
+    services::alert_placement::{AlertPosition, AlertScreen},
     settings::{Digits, HourCycle, Language},
 };
 use slint::{ComponentHandle, Model, VecModel};
@@ -104,6 +105,12 @@ pub fn connect(
                     main.set_audio_output_id(
                         frame.settings.audio_output.as_deref().unwrap_or("").into(),
                     );
+                    super::audio::sync_output_name(&main);
+                    main.set_sound_shared(frame.settings.sound_is_shared());
+                    main.set_alert_position(frame.settings.alert_position.index() as i32);
+                    if main.get_alert_screen() != frame.settings.alert_screen.id() {
+                        main.set_alert_screen(frame.settings.alert_screen.id().into());
+                    }
                     player
                         .borrow_mut()
                         .set_output(frame.settings.audio_output.clone());
@@ -119,11 +126,8 @@ pub fn connect(
                                 .set_volume(frame.settings.prayer_volume(sounding as usize));
                         }
                     }
-                    let sounds = frame
-                        .settings
-                        .prayer_sounds
-                        .map(|sound| sound.index() as i32);
-                    for (i, sound) in sounds.into_iter().enumerate() {
+                    for i in 0..5 {
+                        let sound = frame.settings.prayer_sound(i).index() as i32;
                         if frame_sounds.row_data(i) != Some(sound) {
                             frame_sounds.set_row_data(i, sound);
                         }
@@ -408,6 +412,49 @@ pub fn connect(
     main.on_select_location(move |index| {
         if index >= 0 && (index as usize) < salati::awqaf::REGIONS.len() {
             location_send(Action::LocationIndex(index as usize));
+        }
+    });
+    let share_send = send.clone();
+    main.on_set_sound_shared(move |shared| share_send(Action::ShareSound(shared)));
+    let shared_sound_send = send.clone();
+    let shared_sounds = sounds_model.clone();
+    main.on_set_shared_sound(move |choice| {
+        if let Some(sound) = usize::try_from(choice)
+            .ok()
+            .and_then(|i| salati::services::sounds::SoundChoice::ALL.get(i))
+        {
+            (0..5).for_each(|i| shared_sounds.set_row_data(i, choice));
+            shared_sound_send(Action::SharedSound(*sound));
+        }
+    });
+    let shared_volume_send = send.clone();
+    let shared_levels = levels_model.clone();
+    main.on_set_shared_volume(move |volume| {
+        if (0..=100).contains(&volume) {
+            (0..5).for_each(|i| shared_levels.set_row_data(i, volume));
+            shared_volume_send(Action::SharedVolume(volume as u8));
+        }
+    });
+    let position_send = send.clone();
+    let position_weak = main.as_weak();
+    main.on_set_alert_position(move |index| {
+        if let Some(position) = AlertPosition::from_index(index)
+            && let Some(main) = position_weak.upgrade()
+        {
+            main.set_alert_position(index);
+            position_send(Action::AlertPosition(position));
+        }
+    });
+    let screen_send = send.clone();
+    let screen_weak = main.as_weak();
+    main.on_set_alert_screen(move |id| {
+        let screen = AlertScreen::from(id.to_string());
+        if screen.is_valid()
+            && let Some(main) = screen_weak.upgrade()
+        {
+            main.set_alert_screen(id);
+            main.invoke_refresh_displays();
+            screen_send(Action::AlertScreen(screen));
         }
     });
     let sound_send = send.clone();

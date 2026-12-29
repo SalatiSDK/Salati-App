@@ -171,6 +171,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui_bridge::startup::connect(&window);
     #[cfg(target_os = "windows")]
     ui_bridge::updates::connect(&window);
+    #[cfg(target_os = "windows")]
+    ui_bridge::screens::connect(&window);
     window.set_development_team(salati::product::DEVELOPMENT_TEAM.into());
     window.set_developer_ar(salati::product::DEVELOPER_AR.into());
     window.set_developer_en(salati::product::DEVELOPER_EN.into());
@@ -247,6 +249,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             && matches!(window.get_settings_page(), 4 | 5 | 9)
                         {
                             window.invoke_refresh_outputs();
+                        }
+                        if window.get_settings_open() && window.get_settings_page() == 10 {
+                            window.invoke_refresh_displays();
                         }
                     }
                 }
@@ -424,6 +429,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .iter()
         .any(|arg| arg == "--chaos-smoke-test")
         .then(|| ui_bridge::chaos_probe::start(&window, &tray, probe_complete.clone()));
+    #[cfg(all(windows, any(debug_assertions, feature = "development-preview")))]
+    let _placement = args
+        .iter()
+        .any(|arg| arg == "--alert-placement-smoke-test")
+        .then(|| {
+            ui_bridge::placement_probe::start(&window, alerts.clone(), probe_complete.clone())
+        });
     #[cfg(target_os = "windows")]
     if args.iter().any(|arg| arg == "--interface-smoke-test") {
         let weak = window.as_weak();
@@ -494,6 +506,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         capture(&format!("ar-{page}"));
                         if page == 4 {
                             hotkey_examples(&main, &capture);
+                            sound_and_place_examples(&main, &capture);
                         }
                         if page == 6 {
                             update_examples(&main, &capture);
@@ -520,6 +533,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         capture(&format!("en-{page}"));
                         if page == 4 {
                             hotkey_examples(&main, &capture);
+                            sound_and_place_examples(&main, &capture);
                         }
                         if page == 6 {
                             update_examples(&main, &capture);
@@ -957,7 +971,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 match step.get() {
                     0 => {
                         assert!(app_alert.window().is_visible());
-                        #[cfg(target_os="windows")] salati::platform::windows::overlay::verify(app_alert.window());
+                        #[cfg(target_os="windows")] salati::platform::windows::overlay::verify(app_alert.window(),&lazy_alerts.target().expect("Resolved screen"));
                         assert!(!window.window().is_visible());
                         if capture { ui_bridge::app_alerts::capture(app_alert.window()).expect("Overlay snapshot failed"); }
                         if observed_end.get().is_some() { step.set(1); }
@@ -1050,6 +1064,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             || argument == "--app-alert-smoke-test"
             || argument == "--runtime-smoke-test"
             || argument == "--placement-smoke-test"
+            || argument == "--alert-placement-smoke-test"
             || argument == "--interface-smoke-test"
             || argument == "--chaos-smoke-test"
     }) && !probe_complete.get()
@@ -1083,6 +1098,97 @@ fn hotkey_examples(main: &MainWindow, capture: &dyn Fn(&str)) {
     capture(&format!("{prefix}-hotkeys-recording"));
     main.set_hotkey_recording(-1);
     main.set_hotkey_labels(labels([String::new(), String::new()]));
+}
+
+/// Interface probe: both adhan modes, long output names and the alert place page.
+/// Display only, with example devices; the frame restores the real values.
+#[cfg(target_os = "windows")]
+fn sound_and_place_examples(main: &MainWindow, capture: &dyn Fn(&str)) {
+    let arabic = main.get_arabic();
+    let prefix = if arabic { "ar" } else { "en" };
+    let motion = main.get_motion_active();
+    main.set_motion_active(false); // capture final positions, not the glide
+    let outputs = main.get_audio_outputs();
+    let names = [
+        "Speakers (Studio Mixer Duo Chat)",
+        "Speakers (Studio Mixer Duo Main Stereo)",
+        "Headphones (Wireless Conference Headset Professional Edition Stereo)",
+        "Headset",
+    ];
+    let labels = salati::services::device_names::labels(&names.map(str::to_string));
+    let examples: Vec<AudioOutput> = labels
+        .into_iter()
+        .enumerate()
+        .map(|(i, label)| AudioOutput {
+            id: format!("example-{i}").into(),
+            name: label.title.into(),
+            detail: label.detail.into(),
+            fallback: i == 0,
+        })
+        .collect();
+    main.set_audio_outputs(std::rc::Rc::new(slint::VecModel::from(examples)).into());
+    main.set_audio_output_id("example-1".into());
+    ui_bridge::audio::sync_output_name(main);
+    let shared = main.get_sound_shared();
+    for (mode, name) in [(true, "shared"), (false, "separate")] {
+        main.set_sound_shared(mode);
+        main.set_settings_page(4);
+        capture(&format!("{prefix}-sound-{name}"));
+        // The adhan part is below the fold of the 720-high window.
+        main.invoke_scroll_settings(430.0);
+        capture(&format!("{prefix}-sound-{name}-list"));
+        main.invoke_scroll_settings(0.0);
+        main.set_settings_page(7);
+        capture(&format!("{prefix}-choose-{name}"));
+    }
+    main.set_sound_shared(shared);
+    main.set_settings_page(9);
+    capture(&format!("{prefix}-outputs"));
+    main.set_audio_output_id("".into());
+    main.set_audio_outputs(outputs);
+    ui_bridge::audio::sync_output_name(main);
+    let position = main.get_alert_position();
+    let screens = main.get_alert_displays();
+    main.set_settings_page(10);
+    capture(&format!("{prefix}-place-one-screen"));
+    main.set_alert_displays(
+        std::rc::Rc::new(slint::VecModel::from(vec![
+            AlertDisplay {
+                id: "main".into(),
+                name: "Wide Monitor 27".into(),
+                detail: if arabic {
+                    "الشاشة الأساسية · \u{200e}2560×1440"
+                } else {
+                    "Main screen · 2560×1440"
+                }
+                .into(),
+            },
+            AlertDisplay {
+                id: "example".into(),
+                name: "Tall Monitor 24".into(),
+                detail: if arabic {
+                    "يسار الأساسية · \u{200e}1080×1920"
+                } else {
+                    "Left of the main screen · 1080×1920"
+                }
+                .into(),
+            },
+        ]))
+        .into(),
+    );
+    for place in [2, 1, 3, 6] {
+        main.set_alert_position(place);
+        capture(&format!("{prefix}-place-{place}"));
+    }
+    main.set_alert_screen("example".into());
+    main.set_alert_screen_aspect(0.5625);
+    capture(&format!("{prefix}-place-tall-screen"));
+    main.set_alert_screen("main".into());
+    main.set_alert_screen_aspect(1.78);
+    main.set_alert_position(position);
+    main.set_alert_displays(screens);
+    main.set_motion_active(motion);
+    main.set_settings_page(4);
 }
 
 /// Store update states drawn without asking the Store:

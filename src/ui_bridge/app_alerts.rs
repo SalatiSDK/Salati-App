@@ -7,14 +7,26 @@ use std::{
     time::{Duration, Instant},
 };
 
-use salati::services::alert_lifetime::Phase;
+#[cfg(target_os = "windows")]
+use salati::platform::windows::overlay::Target;
+use salati::services::{
+    alert_lifetime::Phase,
+    alert_placement::{AlertPosition, AlertScreen},
+};
 pub struct AlertTimers {
     presentation: Cell<u64>,
     phase: Cell<Phase>,
     expiry: Timer,
     motion: Timer,
+    /// Resolved for the current presentation; kept while it is visible.
+    #[cfg(target_os = "windows")]
+    target: Cell<Option<Target>>,
 }
 impl AlertTimers {
+    #[cfg(target_os = "windows")]
+    pub fn target(&self) -> Option<Target> {
+        self.target.get()
+    }
     pub fn stop(&self) {
         self.presentation
             .set(self.presentation.get().wrapping_add(1));
@@ -23,17 +35,24 @@ impl AlertTimers {
         self.motion.stop();
     }
 }
-fn reveal(alert: &AppAlertWindow, amount: f32) {
+/// The place chosen in Settings. An unknown value falls back to the default place.
+fn chosen_position(main: &MainWindow) -> AlertPosition {
+    AlertPosition::from_index(main.get_alert_position()).unwrap_or_default()
+}
+fn reveal(timers: &AlertTimers, alert: &AppAlertWindow, amount: f32) {
     alert.set_reveal(amount);
     #[cfg(target_os = "windows")]
-    if let Err(error) = salati::platform::windows::rounding::reveal(alert.window(), amount) {
+    if let Some(target) = timers.target.get()
+        && let Err(error) =
+            salati::platform::windows::rounding::reveal(alert.window(), target.edge(), amount)
+    {
         eprintln!("Cannot reveal overlay: {error}");
     }
 }
 fn animate(timers: &Rc<AlertTimers>, alert: &AppAlertWindow, closing: bool, motion: bool) {
     timers.motion.stop();
     if !motion {
-        reveal(alert, if closing { 0.0 } else { 1.0 });
+        reveal(timers, alert, if closing { 0.0 } else { 1.0 });
         if closing {
             alert.set_motion_active(false);
             let _ = alert.hide();
@@ -57,12 +76,21 @@ fn animate(timers: &Rc<AlertTimers>, alert: &AppAlertWindow, closing: bool, moti
             };
             let t = (started.elapsed().as_secs_f32() / 0.180).min(1.0);
             let eased = 1.0 - (1.0 - t).powi(3);
-            reveal(&alert, from + (target - from) * eased);
+            reveal(&timers, &alert, from + (target - from) * eased);
             if t >= 1.0 {
                 timers.motion.stop();
                 if closing {
                     alert.set_motion_active(false);
                     let _ = alert.hide();
+                } else {
+                    // A screen with another scale can resize the alert after Show.
+                    #[cfg(target_os = "windows")]
+                    if let Some(target) = timers.target.get()
+                        && let Err(error) =
+                            salati::platform::windows::overlay::place(alert.window(), &target, 1.0)
+                    {
+                        eprintln!("Cannot settle alert: {error}");
+                    }
                 }
             }
         });
@@ -126,25 +154,31 @@ fn show_prepared(
     motion: bool,
     audio_prayer: Option<i32>,
 ) -> bool {
+    let start = if motion { 0.0 } else { 1.0 };
     #[cfg(target_os = "windows")]
-    if let Err(error) = salati::platform::windows::overlay::place(alert.window()) {
+    let Some(target) = timers.target.get() else {
+        eprintln!("Cannot prepare alert: no screen was resolved");
+        return false;
+    };
+    #[cfg(target_os = "windows")]
+    if let Err(error) = salati::platform::windows::overlay::place(alert.window(), &target, start) {
         eprintln!("Cannot prepare alert: {error}");
         return false;
     }
-    reveal(alert, if motion { 0.0 } else { 1.0 });
+    reveal(timers, alert, start);
     alert.window().set_minimized(false);
     if let Err(error) = alert.show() {
         eprintln!("Cannot show alert: {error}");
         return false;
     }
     #[cfg(target_os = "windows")]
-    if let Err(error) = salati::platform::windows::overlay::place(alert.window()) {
+    if let Err(error) = salati::platform::windows::overlay::place(alert.window(), &target, start) {
         eprintln!("Cannot position alert: {error}");
         let _ = alert.hide();
         return false;
     }
     timers.phase.set(Phase::show(audio_prayer.is_some()));
-    reveal(alert, if motion { 0.0 } else { 1.0 });
+    reveal(timers, alert, start);
     animate(timers, alert, false, motion);
     arm_expiry(timers, main, alert);
     if let Some(index) = audio_prayer {
@@ -158,6 +192,8 @@ pub fn connect(main: &MainWindow, alert: &AppAlertWindow) -> Rc<AlertTimers> {
         phase: Cell::new(Phase::Closed),
         expiry: Timer::default(),
         motion: Timer::default(),
+        #[cfg(target_os = "windows")]
+        target: Cell::new(None),
     });
     let state = Rc::downgrade(&timers);
     let alert_weak = alert.as_weak();
@@ -273,6 +309,19 @@ pub fn connect(main: &MainWindow, alert: &AppAlertWindow) -> Rc<AlertTimers> {
         alert.set_motion_active(motion_allowed(&main));
         alert.set_message(message);
         let motion = motion_allowed(&main);
+        let position = chosen_position(&main);
+        alert.set_edge(position.edge().index());
+        #[cfg(target_os = "windows")]
+        match Target::resolve(
+            &AlertScreen::from(main.get_alert_screen().to_string()),
+            position,
+        ) {
+            Ok(target) => timers.target.set(Some(target)),
+            Err(error) => {
+                eprintln!("Cannot choose a screen for the alert: {error}");
+                return false;
+            }
+        }
         alert.set_reveal(if motion { 0.0 } else { 1.0 });
         #[cfg(target_os = "windows")]
         prepare_alert_frame(&alert);
@@ -361,6 +410,11 @@ pub fn connect(main: &MainWindow, alert: &AppAlertWindow) -> Rc<AlertTimers> {
             Some(index),
         );
     });
+    // The place preview is silent: it shows where, not how it sounds.
+    let place_preview = present.clone();
+    main.on_preview_placement(move || {
+        place_preview("".into(), true, None, None, None);
+    });
     // Legacy QA/onboarding entry uses the current prayer editor rather than a global voice.
     let weak = main.as_weak();
     main.on_test_app_alert(move || {
@@ -427,6 +481,10 @@ pub struct LazyAlerts {
 impl LazyAlerts {
     pub fn initialized(&self) -> bool {
         self.current.borrow().is_some()
+    }
+    #[cfg(target_os = "windows")]
+    pub fn target(&self) -> Option<Target> {
+        self.current.borrow().as_ref()?.1.target()
     }
     pub fn ensure(&self) -> Result<AppAlertWindow, Box<dyn std::error::Error>> {
         if let Some((alert, _)) = self.current.borrow().as_ref() {
@@ -504,6 +562,12 @@ pub fn connect_lazy(main: &MainWindow) -> Rc<LazyAlerts> {
     main.on_test_prayer_alert(move |index| {
         if let Some(host) = weak.upgrade() {
             host.dispatch(move |main| main.invoke_test_prayer_alert(index));
+        }
+    });
+    let weak = Rc::downgrade(&host);
+    main.on_preview_placement(move || {
+        if let Some(host) = weak.upgrade() {
+            host.dispatch(|main| main.invoke_preview_placement());
         }
     });
     let weak = main.as_weak();

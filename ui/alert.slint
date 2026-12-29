@@ -4,6 +4,9 @@ export component AppAlertWindow inherits Window {
     in property <bool> arabic:true;
     in property <bool> preview:true;
     in property <float> reveal:1;
+    // Attached screen edge: 0 right, 1 left, 2 top, 3 bottom.
+    // Same order as services/alert_placement.rs.
+    in property <int> edge:0;
     in property <int> motif:0;
     in-out property <bool> motion-active:false;
     in property <string> message;
@@ -12,14 +15,31 @@ export component AppAlertWindow inherits Window {
     in property <color> palette-muted:#c2d3dc;
     in property <color> palette-accent:#a8c5e5;
     title:"Salati · Alert";width:360px;height:110px;no-frame:true;always-on-top:true;
-    background:@linear-gradient(90deg,root.palette-background,root.palette-background.brighter(8%));
+    background:root.palette-background;
     default-font-family:root.arabic?Typography.ui-ar:Typography.latin;
+    private property <brush> surface:@linear-gradient(90deg,root.palette-background,root.palette-background.brighter(8%));
     private property <float> u:min(root.width/360px,root.height/110px);
     callback dismiss();callback open-main();callback stop-audio();
+    // The native shape uncovers more of the window at every step, but only changed
+    // items are painted again. Reading `reveal` here repaints the whole background,
+    // so an uncovered part never shows what was there before.
     Rectangle {
-        x:parent.width*(1-root.reveal);width:parent.width;height:parent.height;clip:true;
+        width:parent.width;height:parent.height;
+        background:root.reveal<1?root.surface:root.surface;
+    }
+    Rectangle {
+        // Content slides in with the attached edge.
+        x:root.edge==0?parent.width*(1-root.reveal):root.edge==1?-parent.width*(1-root.reveal):0px;
+        y:root.edge==2?-parent.height*(1-root.reveal):root.edge==3?parent.height*(1-root.reveal):0px;
+        width:parent.width;height:parent.height;clip:true;
         Ambience {width:parent.width;height:parent.height;unit:root.u;ink:root.palette-accent;motif:root.motif;running:root.motion-active;}
-        Rectangle {x:parent.width - 3px*root.u;width:3px*root.u;height:parent.height;background:root.palette-accent;}
+        // The accent line marks the attached edge.
+        Rectangle {
+            x:root.edge!=0?0px:parent.width - self.width;
+            y:root.edge==3?parent.height - self.height:0px;
+            width:root.edge==2 || root.edge==3?parent.width:3px*root.u;
+            height:root.edge==2 || root.edge==3?3px*root.u:parent.height;
+            background:root.palette-accent;}
         Image {x:root.arabic?parent.width - 64px*root.u:19px*root.u;y:34px*root.u;width:38px*root.u;height:self.width;
             source:root.motif==1?@image-url("../assets/icons/material/cloud.svg"):root.motif==2?@image-url("../assets/icons/salati/sunset.svg"):@image-url("../assets/icons/material/star.svg");colorize:root.palette-accent;}
         Rectangle {x:root.arabic?14px*root.u:72px*root.u;y:9px*root.u;width:parent.width - 89px*root.u;height:parent.height - 18px*root.u;
